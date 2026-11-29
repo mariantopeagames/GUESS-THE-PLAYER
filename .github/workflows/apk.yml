@@ -19,6 +19,8 @@ jobs:
           npx cap add android
           node scripts/customize-android.mjs
           npx capacitor-assets generate --android --iconBackgroundColor '#1f9a4a' --iconBackgroundColorDark '#1f9a4a' || echo "Pictograma standard"
+          sed -i 's#@mipmap/ic_launcher_background#@color/ic_launcher_background#' android/app/src/main/res/mipmap-anydpi-v26/*.xml || true
+          sed -i 's/#FFFFFF</#1f9a4a</' android/app/src/main/res/values/ic_launcher_background.xml || true
           npx cap sync android
       - name: Construieste APK
         run: |
