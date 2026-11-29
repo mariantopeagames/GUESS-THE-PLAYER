@@ -12,24 +12,18 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21 }
-      - run: npm install
+      - name: Instaleaza pachetele
+        run: |
+          rm -f package-lock.json
+          npm install --no-audit --no-fund --legacy-peer-deps > npm.log 2>&1 || { tail -20 npm.log | while read -r l; do echo "::error::$l"; done; exit 1; }
       - name: Genereaza proiectul Android
         run: |
           rm -rf android
           npx cap add android
           node scripts/customize-android.mjs
           npx capacitor-assets generate --android --iconBackgroundColor '#1f9a4a' --iconBackgroundColorDark '#1f9a4a' || echo "Pictograma standard"
-          sed -i 's#@mipmap/ic_launcher_background#@color/ic_launcher_background#' android/app/src/main/res/mipmap-anydpi-v26/*.xml || true
-          sed -i 's/#FFFFFF</#1f9a4a</' android/app/src/main/res/values/ic_launcher_background.xml || true
           npx cap sync android
-      - name: Construieste APK
-        run: |
-          chmod +x android/gradlew
-          cd android
-          ./gradlew assembleDebug --no-daemon --stacktrace > ../build.log 2>&1 || {
-            grep -nE "error:|^e: |What went wrong|Execution failed|Caused by:|AAPT|Could not|cannot find symbol|Failed" ../build.log | head -10 | while IFS= read -r l; do echo "::error::${l:0:300}"; done
-            tail -10 ../build.log | while IFS= read -r l; do echo "::warning::${l:0:300}"; done
-            exit 1; }
+      - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: guess-the-player-apk
