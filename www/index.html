@@ -1,0 +1,1397 @@
+<meta charset="utf-8">
+<title>Guess the Player</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0f7a3a">
+<style>
+@font-face{font-family:'Lilita One';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/lilita-one-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Lilita One';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/lilita-one-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Rubik';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/rubik-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Rubik';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/rubik-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Rubik';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/rubik-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Rubik';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/rubik-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Rubik';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/rubik-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Rubik';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/rubik-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+</style>
+<style>
+/* Layout: o coloana de telefon (max 460px) centrata; ecrane suprapuse, HUD sus, actiuni mari jos.
+   Look: arena de joc 2D, violet/cyan pe fond inchis, butoane galbene tesite, contururi groase si umbre dure. */
+:root{
+  --ink:#0e2614; --ink2:#1a4725; --violet:#1faa4a; --violet2:#46d36e; --cyan:#5dffa8;
+  --yellow:#ffe21a; --yellow-d:#b9a000; --pink:#ff3d9a; --green:#6dff4a; --red:#ff3b4e;
+  --white:#ffffff; --line:#0b2b14; --muted:#bcf5cb;
+  --display:'Lilita One','Arial Black',Impact,sans-serif;
+  --body:'Rubik','Segoe UI',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  background:var(--ink) repeating-linear-gradient(-45deg,rgba(255,255,255,.03) 0 18px,transparent 18px 36px);
+  color:var(--white);font-family:var(--body);font-weight:700;
+  padding-block:0;
+  padding-left:env(safe-area-inset-left,0px);
+  padding-right:env(safe-area-inset-right,0px);
+  overflow:hidden;display:flex;justify-content:center;user-select:none;-webkit-user-select:none;
+}
+#app{position:relative;width:100%;max-width:460px;height:100%;height:calc(var(--vh,1vh)*100);overflow:hidden;background:var(--ink2)}
+@media(min-width:520px){body{padding-left:16px;padding-right:16px}#app{border-radius:26px;box-shadow:0 0 0 4px var(--line),0 0 60px rgba(31,170,74,.55);margin-block:8px;height:calc(var(--vh,1vh)*100 - 16px)}}
+#bg{position:absolute;inset:0;background:
+  radial-gradient(120% 70% at 50% 0%,#1b8a44 0%,transparent 60%),
+  radial-gradient(90% 60% at 50% 110%,#0f7a55 0%,transparent 55%),
+  repeating-linear-gradient(-45deg,rgba(255,255,255,.05) 0 22px,transparent 22px 44px),#1a562a;
+  background-size:100% 100%,100% 100%,88px 88px,100% 100%;animation:bgmove 9s linear infinite}
+@keyframes bgmove{to{background-position:0 0,0 0,88px 0,0 0}}
+.shape{position:absolute;width:46px;height:46px;border:4px solid rgba(255,255,255,.18);transform:rotate(45deg);animation:float 7s ease-in-out infinite}
+.shape:nth-child(1){left:8%;top:18%}.shape:nth-child(2){right:10%;top:44%;width:30px;height:30px;animation-delay:-2s;border-color:rgba(93,255,168,.3)}
+.shape:nth-child(3){left:20%;bottom:12%;width:34px;height:34px;animation-delay:-4s;border-color:rgba(255,226,26,.25)}
+@keyframes float{50%{transform:translateY(-22px) rotate(75deg)}}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(58px,calc(env(safe-area-inset-bottom) + 40px)) max(10px,env(safe-area-inset-left));gap:10px;z-index:2}
+.scr.on{display:flex;animation:scrin .3s ease-out}
+@keyframes scrin{from{opacity:0;transform:translateY(14px)}}
+h1,h2,h3,.disp{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.5px;margin:0}
+.btn{font-family:var(--display);font-size:21px;text-transform:uppercase;letter-spacing:.5px;color:#1a1300;background:var(--yellow);
+  border:3px solid var(--line);border-radius:6px;padding:11px 20px;transform:skewX(-8deg);cursor:pointer;
+  box-shadow:0 6px 0 var(--yellow-d),0 6px 0 3px var(--line);transition:transform .08s,box-shadow .08s,filter .15s}
+.btn>span{display:inline-flex;align-items:center;gap:8px;transform:skewX(8deg)}
+.btn:active{transform:skewX(-8deg) translateY(4px);box-shadow:0 2px 0 var(--yellow-d),0 2px 0 3px var(--line)}
+.btn:focus-visible,.opt:focus-visible,.node:focus-visible,.tile:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.btn.cy{background:var(--cyan);box-shadow:0 6px 0 #12905a,0 6px 0 3px var(--line)}
+.btn.pk{background:var(--pink);color:#fff;box-shadow:0 6px 0 #b0165f,0 6px 0 3px var(--line)}
+.btn.dk{background:#2c6b3d;color:#fff;box-shadow:0 6px 0 #163e21,0 6px 0 3px var(--line)}
+.btn.sm{font-size:15px;padding:8px 12px}
+.btn.big{font-size:30px;padding:16px 28px}
+.btn[disabled]{filter:grayscale(.8) brightness(.8);pointer-events:none}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--line);border:3px solid var(--line);border-radius:6px;padding:4px 10px;font-family:var(--display);font-size:18px;transform:skewX(-8deg);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.pill>*{transform:skewX(8deg)}
+.pill svg{width:20px;height:20px}
+.hud{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.hud .l,.hud .r{display:flex;align-items:center;gap:8px}
+.ico{width:1em;height:1em;display:inline-block;vertical-align:-.12em}
+.ico svg,.btn svg,.chip svg{width:1.1em;height:1.1em;display:inline-block}
+.menu .ico{width:26px;height:26px}.menu .ico svg{width:26px;height:26px}
+.btn.big .ico{width:1em;height:1em}
+.hearts{display:flex;gap:2px}.hearts svg{width:20px;height:20px}
+.hearts .off{opacity:.25;filter:grayscale(1)}
+.card{background:#276e3a;border:4px solid var(--line);border-radius:10px;box-shadow:0 6px 0 var(--line)}
+.title-big{font-family:var(--display);font-size:52px;line-height:.9;color:#fff;text-shadow:0 5px 0 var(--line),3px 3px 0 var(--line),-3px 3px 0 var(--line),0 0 28px var(--violet2);
+  -webkit-text-stroke:3px var(--line);paint-order:stroke fill;transform:skewX(-6deg);letter-spacing:1px}
+.title-big em{font-style:normal;color:var(--yellow)}
+.sub{font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:2px}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+.grow{flex:1;min-height:0}
+/* splash */
+#s-splash{justify-content:center;align-items:center;text-align:center;gap:18px;cursor:pointer}
+.tap{font-family:var(--display);font-size:22px;color:var(--yellow);animation:blink 1.1s steps(2) infinite;text-shadow:0 3px 0 var(--line)}
+@keyframes blink{50%{opacity:.25}}
+.road{display:flex;overflow-x:auto;overflow-y:hidden;gap:0;padding:14px 6px 6px;margin:0 -4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;flex:none}
+.road::-webkit-scrollbar{display:none}
+.road{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+@media(max-height:720px){#homeFig{height:11vh!important}#hSub{display:none}#s-home .title-big{font-size:36px!important}.ttl{font-size:28px}.road{padding-top:8px}}
+.rn{flex:none;width:78px;display:flex;flex-direction:column;align-items:center;position:relative;gap:3px}
+.rn::before{content:"";position:absolute;top:26px;right:50%;width:100%;height:8px;background:#0b2b14;border-radius:4px;z-index:0}
+.rn:first-child::before{display:none}
+.rn.done::before,.rn.cur::before{background:linear-gradient(#e6ff6a,#a6e81f);box-shadow:0 0 0 3px #0b2b14 inset}
+.rn b{position:relative;z-index:1;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:400;border:4px solid #0b2b14;background:#14703a;box-shadow:0 4px 0 #0b2b14;filter:grayscale(1) brightness(.7)}
+.rn.done b{background:linear-gradient(#e6ff6a,#a6e81f);filter:none}
+.rn.cur b{background:linear-gradient(#ffe95a,#ffc400);filter:none;width:58px;height:58px;font-size:30px;margin-top:-5px;animation:pulseN 1.4s ease-in-out infinite;box-shadow:0 4px 0 #0b2b14,0 0 22px rgba(255,233,90,.9)}
+@keyframes pulseN{50%{transform:scale(1.1)}}
+.rn span{font-family:var(--display);font-size:13px;text-transform:uppercase;color:#fff;text-shadow:0 2px 0 #0b2b14,1px 1px 0 #0b2b14,-1px 1px 0 #0b2b14;white-space:nowrap;margin-top:2px}
+.rn.lock span{opacity:.55}
+.rn.cur span{color:#ffe95a;font-size:15px}
+.rn small{font-size:11px;font-weight:700;color:#bfffd2;opacity:.85}
+.rn.lock small{opacity:.45}
+.heroFig{height:min(34vh,300px);aspect-ratio:200/266;animation:bob 2.4s ease-in-out infinite;filter:drop-shadow(3px 0 0 #0b2b14) drop-shadow(-3px 0 0 #0b2b14) drop-shadow(0 3px 0 #0b2b14) drop-shadow(0 -3px 0 #0b2b14)}
+@keyframes bob{50%{transform:translateY(-12px) rotate(2deg)}}
+.heroFig svg,.fig svg{width:100%;height:100%;display:block}
+/* name */
+.field{width:100%;font-family:var(--display);font-size:26px;text-transform:uppercase;text-align:center;color:#fff;background:var(--line);border:4px solid var(--cyan);border-radius:6px;padding:12px;outline:none}
+.field::placeholder{color:#6fbc83}
+.avs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%}
+.av{aspect-ratio:1;border:4px solid var(--line);border-radius:8px;background:#2c6b3d;font-size:30px;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 0 var(--line)}
+.av.sel{background:var(--yellow);transform:translateY(-3px) scale(1.06)}
+/* home */
+.prof{display:flex;gap:10px;align-items:center}
+.avatar{width:54px;height:54px;border:4px solid var(--line);border-radius:8px;background:var(--yellow);display:grid;place-items:center;font-size:28px;transform:skewX(-6deg);box-shadow:0 4px 0 var(--line)}
+.pinfo{flex:1;min-width:0}
+.pname{font-family:var(--display);font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+.ttl{font-family:var(--display);font-size:34px;line-height:1;text-transform:uppercase;letter-spacing:3px;color:#ffe95a;transform:skewX(-8deg);margin:-2px 0 2px;text-shadow:0 4px 0 var(--line),3px 3px 0 var(--line),-3px 3px 0 var(--line),3px -2px 0 var(--line),-3px -2px 0 var(--line),0 0 22px rgba(255,233,90,.55)}
+.rank{font-size:12px;color:var(--cyan);letter-spacing:1.5px;text-transform:uppercase}
+.bar{height:12px;background:var(--line);border:2px solid var(--line);border-radius:4px;overflow:hidden;transform:skewX(-14deg)}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));width:0;transition:width .5s}
+.menu{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding-right:8px}
+#bPlay,#bDaily{margin-right:8px}#bPlay{font-size:26px;white-space:nowrap}
+.menu .btn{padding:10px 4px;font-size:13px;width:100%}
+.menu .btn>span{flex-direction:column;gap:2px}
+.menu svg{width:26px;height:26px}
+.dot{position:absolute;top:-8px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--red);border:3px solid var(--line);font-size:11px;display:none;place-items:center;color:#fff;transform:skewX(8deg)}
+.dot.on{display:grid}
+.rel{position:relative}
+.pulse{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:skewX(-8deg) scale(1.05)}}
+/* levels */
+.map{flex:1;overflow-y:auto;padding:4px 2px 20px;display:flex;flex-direction:column;gap:12px;scrollbar-width:none}
+.map::-webkit-scrollbar{display:none}
+.chap{font-family:var(--display);font-size:18px;text-transform:uppercase;background:var(--line);padding:6px 12px;border-radius:6px;display:flex;justify-content:space-between;transform:skewX(-6deg)}
+.chap span:last-child{color:var(--yellow)}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.node{aspect-ratio:1;border:3px solid var(--line);border-radius:8px;background:#3e9956;color:#fff;font-family:var(--display);font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;cursor:pointer;box-shadow:0 4px 0 var(--line);position:relative}
+.node.done{background:var(--violet)}
+.node.cur{background:var(--yellow);color:#1a1300;animation:nodep 1s ease-in-out infinite}
+@keyframes nodep{50%{transform:scale(1.1)}}
+.node.lock{background:#1f572e;color:#5ea470;cursor:default;box-shadow:none}
+.node .st{display:flex;gap:1px;height:11px}.node .st svg{width:11px;height:11px}
+.node .st .e{opacity:.25}
+/* game */
+.lvtag{font-family:var(--display);font-size:20px;line-height:1}
+.lvtag small{display:block;font-family:var(--body);font-size:11px;color:var(--cyan);letter-spacing:1.5px}
+.timer{height:16px;background:var(--line);border:3px solid var(--line);border-radius:4px;transform:skewX(-14deg);overflow:hidden}
+.timer>i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--green),var(--yellow));transform-origin:left;transition:background .3s}
+.timer.low>i{background:var(--red);animation:blink .5s steps(2) infinite}
+.stage{position:relative;flex:1;min-height:150px;border:4px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 6px 0 var(--line);background:#1f9a4a}
+.stage::before{content:"";position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg at 50% 54%,#2fbf5f 0 7.5deg,#23a84f 7.5deg 15deg);animation:spin 40s linear infinite}
+.stage::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 55% at 50% 52%,rgba(255,255,255,.4),transparent 70%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.figwrap{position:absolute;inset:3% 0 0;display:flex;justify-content:center;z-index:2}
+.fig{position:absolute;bottom:0;height:100%;aspect-ratio:200/266;filter:drop-shadow(3px 0 0 #0b2b14) drop-shadow(-3px 0 0 #0b2b14) drop-shadow(0 3px 0 #0b2b14) drop-shadow(0 -3px 0 #0b2b14);animation:bob 3s ease-in-out infinite}
+.stage.rev .fig{animation:jump .9s ease-out 1,bob 3s ease-in-out .9s infinite}
+@keyframes jump{0%{transform:translateY(0)}35%{transform:translateY(-8%) scale(1.04)}100%{transform:translateY(0)}}
+.armL,.armR{transition:transform .4s cubic-bezier(.2,1.6,.4,1)}.armL{transform-origin:52px 156px}.armR{transform-origin:148px 156px}
+.stage.rev .armL{transform:rotate(150deg)}.stage.rev .armR{transform:rotate(-150deg)}
+
+
+
+
+.qmark{position:absolute;top:8px;right:12px;z-index:3;font-family:var(--display);font-size:34px;color:var(--yellow);text-shadow:0 3px 0 var(--line);transform:rotate(10deg)}
+.stage.rev .qmark{display:none}
+.ribbon{position:absolute;left:-10px;right:-10px;bottom:12px;z-index:4;background:var(--yellow);color:#1a1300;border-block:4px solid var(--line);text-align:center;font-family:var(--display);font-size:24px;padding:4px 20px;text-transform:uppercase;transform:translateX(-120%) skewX(-8deg);transition:transform .45s cubic-bezier(.2,1.2,.4,1) .15s}
+.stage.rev .ribbon{transform:translateX(0) skewX(-8deg)}
+.clues{display:flex;flex-wrap:wrap;gap:6px;min-height:30px}
+.chip{background:var(--line);border-radius:5px;padding:5px 9px;font-size:13px;display:inline-flex;gap:6px;align-items:center;animation:pop .35s cubic-bezier(.2,1.8,.4,1);max-width:100%}
+.chip b{color:var(--cyan);font-weight:800;text-transform:uppercase;font-size:11px;letter-spacing:1px}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.hints{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hints .btn{padding:7px 4px;font-size:14px;width:100%}
+.hints .btn>span{flex-direction:column;gap:0;line-height:1.1}
+.cost{font-family:var(--body);font-size:12px;display:inline-flex;align-items:center;gap:3px}
+.cost svg{width:12px;height:12px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{position:relative;font-family:var(--display);font-size:clamp(14px,4.2vw,19px);line-height:1.1;text-transform:uppercase;color:#fff;background:linear-gradient(#22a553,#167a3a);
+  border:3px solid var(--line);border-radius:6px;padding:14px 8px;min-height:62px;display:flex;align-items:center;justify-content:center;text-align:center;
+  transform:skewX(-6deg);cursor:pointer;box-shadow:0 5px 0 var(--line);transition:transform .08s,box-shadow .08s}
+.opt>span{transform:skewX(6deg);display:block;overflow-wrap:anywhere}
+.opt:active{transform:skewX(-6deg) translateY(3px);box-shadow:0 2px 0 var(--line)}
+.opt.ok{background:linear-gradient(#e6ff6a,#a6e81f);color:#0b2a10}
+.opt.no{background:linear-gradient(#ff5468,#c21730);animation:shk .35s}
+.opt.gone{opacity:.22;pointer-events:none;filter:grayscale(1)}
+@keyframes shk{25%{transform:skewX(-6deg) translateX(-8px)}75%{transform:skewX(-6deg) translateX(8px)}}
+#app.shake{animation:appshake .4s}
+@keyframes appshake{20%{transform:translate(-6px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(4px,2px)}}
+.flash{position:absolute;inset:0;z-index:55;pointer-events:none;opacity:0}
+.flash.go{animation:fl .45s}
+@keyframes fl{0%{opacity:.6}100%{opacity:0}}
+/* modal */
+#modal{position:absolute;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(2,18,8,.8);padding:18px}
+#modal.on{display:flex;animation:fadein .2s}
+@keyframes fadein{from{opacity:0}}
+.mbox{width:100%;max-height:100%;overflow:auto;background:#2d8143;border:5px solid var(--line);border-radius:12px;box-shadow:0 8px 0 var(--line),0 0 40px rgba(70,211,110,.6);padding:18px 16px;display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;animation:mpop .4s cubic-bezier(.2,1.5,.4,1)}
+@keyframes mpop{from{transform:scale(.6) rotate(-3deg);opacity:0}}
+.mtitle{font-family:var(--display);font-size:44px;line-height:1;color:var(--yellow);text-shadow:0 4px 0 var(--line),0 0 20px rgba(255,226,26,.5);transform:skewX(-6deg);text-transform:uppercase}
+.stars{display:flex;gap:6px;justify-content:center}
+.stars svg{width:64px;height:64px;opacity:.2;filter:grayscale(1)}
+.stars svg.lit{opacity:1;filter:none;animation:starpop .55s cubic-bezier(.2,2,.4,1) both;animation-delay:var(--d)}
+.stars svg:nth-child(2){margin-top:-12px}
+@keyframes starpop{from{transform:scale(0) rotate(-120deg)}}
+.rew{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.rw{background:var(--line);border-radius:6px;padding:6px 12px;font-family:var(--display);font-size:20px;display:flex;align-items:center;gap:6px;animation:pop .4s both;animation-delay:var(--d)}
+.rw svg{width:22px;height:22px}
+.pname2{font-family:var(--display);font-size:28px;text-transform:uppercase;line-height:1.05}
+.meta{font-size:14px;color:var(--muted);font-weight:500}
+.row2{display:flex;gap:10px;width:100%;justify-content:center;flex-wrap:wrap}
+.row2 .btn{flex:1;min-width:130px}
+.chest{font-size:70px;animation:chest 1s ease-in-out infinite}
+@keyframes chest{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+.desc{font-size:15px;font-weight:500;color:#e4fbea;max-width:34ch}
+/* lists */
+.list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px 2px 14px;scrollbar-width:none}
+.list::-webkit-scrollbar{display:none}
+.lrow{display:flex;align-items:center;gap:10px;background:#276e3a;border:3px solid var(--line);border-radius:8px;padding:8px 10px;box-shadow:0 3px 0 var(--line)}
+.lrow.me{background:var(--yellow);color:#1a1300}
+.lrow .rk{font-family:var(--display);font-size:22px;width:34px;text-align:center}
+.lrow:nth-child(1) .rk{color:#ffd700}.lrow:nth-child(2) .rk{color:#d8e2ee}.lrow:nth-child(3) .rk{color:#ff9a4d}
+.lrow.me .rk{color:#1a1300!important}
+.lrow .nm{flex:1;min-width:0;font-family:var(--display);font-size:18px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow .nm small{display:block;font-family:var(--body);font-size:11px;opacity:.75;letter-spacing:1px}
+.lrow .pt{font-family:var(--display);font-size:20px;text-align:right}
+.lrow .em{font-size:24px}
+.note{font-size:13px;font-weight:500;color:var(--muted);text-align:center;min-height:18px}
+.ach .info{flex:1;min-width:0}.ach .info b{display:block;font-family:var(--display);font-size:17px;font-weight:400;text-transform:uppercase}
+.ach .info span{font-size:12px;font-weight:500;opacity:.8}
+.ach .prog{height:8px;background:var(--line);border-radius:4px;margin-top:5px;overflow:hidden}.ach .prog i{display:block;height:100%;background:var(--cyan)}
+.ach.claimed{opacity:.55}
+/* daily */
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.tile{background:#3e9956;border:3px solid var(--line);border-radius:8px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--display);font-size:20px}
+.tile small{font-family:var(--body);font-size:10px;letter-spacing:1px;color:var(--muted)}
+.tile.today{background:var(--yellow);color:#1a1300;animation:nodep 1s infinite}.tile.today small{color:#1a1300}
+.tile.got{opacity:.5}
+.tile.last{grid-column:span 1}
+.tile svg{width:22px;height:22px}
+.toggle{display:flex;justify-content:space-between;align-items:center;width:100%;font-family:var(--display);font-size:20px;text-transform:uppercase}
+.scroll{overflow-y:auto;scrollbar-width:none;padding-right:20px}.scroll>*{flex:none}.scroll::-webkit-scrollbar{display:none}
+.setc{padding:16px;display:flex;flex-direction:column;gap:14px;flex:none}
+.vol{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:20px;text-transform:uppercase}
+.vol input{flex:1;min-width:0;accent-color:var(--yellow);height:28px}.vol b{width:48px;text-align:right;font-weight:400}
+.srow{display:flex;justify-content:space-between;padding:6px 0;border-bottom:2px solid rgba(10,6,48,.5);font-size:15px}.srow b{font-family:var(--display);font-weight:400;font-size:18px;color:var(--yellow)}
+.adbox{width:100%;aspect-ratio:16/10;border:4px dashed rgba(255,255,255,.5);border-radius:10px;display:grid;place-items:center;text-align:center;padding:12px;font-family:var(--display);font-size:24px;text-transform:uppercase;
+  background:linear-gradient(120deg,#ff3d9a,#70eb97,#27e1ff,#ff3d9a);background-size:300% 100%;animation:adbg 4s linear infinite}
+@keyframes adbg{to{background-position:300% 0}}
+.adtag{font-size:12px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+.sw{width:64px;height:32px;border-radius:6px;background:#163e21;border:3px solid var(--line);position:relative;cursor:pointer;transform:skewX(-10deg);flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;background:#6fbc83;border-radius:3px;transition:left .15s,background .15s}
+.sw.on{background:#1a7a3a}.sw.on::after{left:34px;background:var(--green)}
+#toast{position:absolute;left:50%;top:12px;z-index:70;transform:translate(-50%,-140%);background:var(--yellow);color:#1a1300;border:4px solid var(--line);padding:8px 16px;font-family:var(--display);font-size:17px;text-transform:uppercase;border-radius:6px;box-shadow:0 5px 0 var(--line);transition:transform .35s cubic-bezier(.2,1.5,.4,1);max-width:92%;text-align:center;pointer-events:none}
+#toast.on{transform:translate(-50%,0)}
+.fly{position:absolute;z-index:65;width:26px;height:26px;pointer-events:none}
+.combo{position:absolute;left:50%;top:34%;z-index:58;font-family:var(--display);font-size:54px;color:var(--pink);text-shadow:0 4px 0 var(--line),0 0 20px var(--pink);transform:translate(-50%,-50%) rotate(-6deg);pointer-events:none;animation:comboa 1.1s ease-out forwards;white-space:nowrap;-webkit-text-stroke:2px var(--line);paint-order:stroke fill}
+@keyframes comboa{0%{transform:translate(-50%,-50%) scale(.2) rotate(-6deg);opacity:0}25%{transform:translate(-50%,-50%) scale(1.2) rotate(-6deg);opacity:1}100%{transform:translate(-50%,-150%) scale(1) rotate(-6deg);opacity:0}}
+@media(max-height:700px){.title-big{font-size:42px}.mtitle{font-size:36px}.stars svg{width:52px;height:52px}.opt{min-height:52px;padding:10px 6px}}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+
+<div id="app">
+  <div id="bg"><div class="shape"></div><div class="shape"></div><div class="shape"></div></div>
+  <canvas id="fx"></canvas>
+  <div class="flash" id="flash"></div>
+  <div id="toast" role="status"></div>
+
+  <!-- SPLASH -->
+  <section class="scr" id="s-splash">
+    <div class="sub">Football quiz</div>
+    <div class="heroFig" id="splashFig"></div>
+    <div class="title-big">GUESS THE<br><em>PLAYER</em></div>
+    <div class="sub">500 levels · from Noob to Zeus</div>
+    <div class="tap">Tap to start</div>
+  </section>
+
+  <!-- NUME -->
+  <section class="scr" id="s-name">
+    <div class="grow"></div>
+    <div class="center" style="width:100%">
+      <h2 class="mtitle">What is your name?</h2>
+      <input class="field" id="nameIn" maxlength="14" placeholder="YOUR NAME" autocomplete="off" aria-label="Player name">
+      <button class="btn dk sm" id="rndName"><span>Random name</span></button>
+      <div class="sub">Pick your avatar</div>
+      <div class="avs" id="avs"></div>
+      <div class="note" id="nameErr"></div>
+      <button class="btn big" id="nameGo"><span>Let's play</span></button>
+    </div>
+    <div class="grow"></div>
+  </section>
+
+  <!-- HOME -->
+  <section class="scr" id="s-home">
+    <div class="prof">
+      <div class="avatar" id="hAv"></div>
+      <div class="pinfo"><div class="pname" id="hName"></div><div class="rank" id="hRank"></div><div class="bar"><i id="hXp"></i></div></div>
+    </div>
+    <div class="hud"><div class="pill"><span class="ico" data-i="coin"></span><span class="cv"></span></div><div class="hearts hv"></div></div>
+    <div class="grow center">
+      <div class="heroFig" id="homeFig" style="height:min(18vh,170px)"></div>
+      <div class="title-big" style="font-size:44px">GUESS THE<br><em>PLAYER</em></div>
+      <div class="sub" id="hSub"></div>
+    </div>
+    <div class="road" id="road" aria-label="The road to Zeus"></div>
+    <button class="btn big" id="bPlay"><span><span class="ico" data-i="play"></span><span id="bPlayT">Play</span></span></button>
+    <button class="btn pk rel" id="bDaily"><span><span class="ico" data-i="gift"></span>Daily gift</span><i class="dot" id="dDaily">!</i></button>
+    <div class="menu">
+      <button class="btn cy rel" id="bAch"><span><span class="ico" data-i="medal"></span>Rewards</span><i class="dot" id="dAch">0</i></button>
+      <button class="btn dk" id="bSet"><span><span class="ico" data-i="gear"></span>Settings</span></button>
+    </div>
+  </section>
+
+  <!-- NIVELURI -->
+  <section class="scr" id="s-levels">
+    <div class="hud"><button class="btn sm dk back"><span><span class="ico" data-i="back"></span>Back</span></button><div class="pill"><span class="ico" data-i="star"></span><span id="lvStars"></span></div></div>
+    <h2 class="mtitle" style="text-align:center;font-size:34px">Levels</h2>
+    <div class="map" id="map"></div>
+  </section>
+
+  <!-- JOC -->
+  <section class="scr" id="s-game">
+    <div class="hud">
+      <div class="l"><button class="btn sm dk back" aria-label="Back"><span><span class="ico" data-i="back"></span></span></button>
+        <div class="lvtag"><span id="gLv"></span><small id="gChap"></small></div></div>
+      <div class="r"><div class="pill" id="gCoinPill"><span class="ico" data-i="coin"></span><span class="cv"></span></div></div>
+    </div>
+    <div class="hud"><div class="timer" style="flex:1"><i id="tBar"></i></div><div class="hearts hv"></div></div>
+    <div class="stage" id="stage">
+      <div class="qmark">?</div>
+      <div class="figwrap"><div class="fig" id="figS"></div></div>
+      <div class="ribbon" id="ribbon"></div>
+    </div>
+    <div class="clues" id="clues"></div>
+    <div class="hints">
+      <button class="btn cy" id="hHint"><span>Hint<span class="cost"><span class="ico" data-i="coin"></span>50</span></span></button>
+      <button class="btn cy" id="hHalf"><span>50 / 50<span class="cost"><span class="ico" data-i="coin"></span>75</span></span></button>
+    </div>
+    <div class="opts" id="opts"></div>
+  </section>
+
+  <!-- CLASAMENT -->
+  <section class="scr" id="s-board">
+    <div class="hud"><button class="btn sm dk back"><span><span class="ico" data-i="back"></span>Back</span></button></div>
+    <h2 class="mtitle" style="text-align:center;font-size:34px">Global leaderboard</h2>
+    <div class="note" id="bNote"></div>
+    <div class="list" id="bList"></div>
+  </section>
+
+  <!-- REALIZARI -->
+  <section class="scr" id="s-ach">
+    <div class="hud"><button class="btn sm dk back"><span><span class="ico" data-i="back"></span>Back</span></button><div class="pill"><span class="ico" data-i="coin"></span><span class="cv"></span></div></div>
+    <h2 class="mtitle" style="text-align:center;font-size:34px">Rewards</h2>
+    <div class="list" id="aList"></div>
+  </section>
+
+  <!-- SETARI -->
+  <section class="scr scroll" id="s-set">
+    <div class="hud"><button class="btn sm dk back"><span><span class="ico" data-i="back"></span>Back</span></button></div>
+    <h2 class="mtitle" style="text-align:center;font-size:34px">Settings</h2>
+    <div class="card setc">
+      <div class="toggle">Sounds<div class="sw" id="swSfx" role="switch" tabindex="0" aria-label="Sounds"></div></div>
+      <div class="toggle">Music<div class="sw" id="swMus" role="switch" tabindex="0" aria-label="Music"></div></div>
+      <div class="toggle">Vibration<div class="sw" id="swVib" role="switch" tabindex="0" aria-label="Vibration"></div></div>
+      <div class="toggle">Visual effects<div class="sw" id="swFx" role="switch" tabindex="0" aria-label="Visual effects"></div></div>
+      <div class="vol"><span>Master vol.</span><input type="range" id="volIn" min="0" max="100" step="5" aria-label="Master volume"><b id="volV"></b></div>
+      <div class="vol"><span>Music vol.</span><input type="range" id="musIn" min="0" max="100" step="5" aria-label="Music volume"><b id="musV"></b></div>
+    </div>
+    <div class="card setc">
+      <div class="sub">Profile</div>
+      <input class="field" id="setName" maxlength="14" style="font-size:22px;padding:8px" aria-label="Change name">
+      <div class="avs" id="setAvs"></div>
+      <button class="btn cy sm" id="setSave"><span>Save profile</span></button>
+    </div>
+    <button class="btn dk sm" id="setHow"><span>How to play</span></button>
+    <button class="btn dk sm" id="setAbout"><span>About & privacy</span></button>
+    <button class="btn pk sm" id="setReset"><span>Reset progress</span></button>
+    <div class="note" style="padding-bottom:8px">Prototype · the footballers are stylised drawings, not real portraits.</div>
+  </section>
+
+  <div id="modal"><div class="mbox" id="mbox"></div></div>
+</div>
+
+<script>
+"use strict";
+/* ============ DATE: 100 DE FOTBALISTI ============ */
+// [nume, tara, steag, pozitie, cluburi, nivel dificultate, par, culoare par, ten, barba, extra]
+const POS={P:'Goalkeeper',D:'Defender',M:'Midfielder',F:'Forward'};
+const RAW=[
+['Lionel Messi','Argentina','🇦🇷','F','Barcelona, PSG, Inter Miami',1,'short','b',1,'full'],
+['Cristiano Ronaldo','Portugal','🇵🇹','F','Sporting, Man. United, Real Madrid, Juventus',1,'slick','d',0,'stub'],
+['Neymar','Brazil','🇧🇷','F','Santos, Barcelona, PSG, Al-Hilal',1,'quiff','k',1,'stub'],
+['Kylian Mbappe','France','🇫🇷','F','Monaco, PSG, Real Madrid',1,'crop','k',2,''],
+['Erling Haaland','Norway','🇳🇴','F','Molde, Dortmund, Man. City',1,'bun','l',0,''],
+['Zlatan Ibrahimovic','Sweden','🇸🇪','F','Ajax, Juventus, Barcelona, Milan, PSG',1,'bun','k',1,'goat'],
+['Ronaldinho','Brazil','🇧🇷','F','Gremio, PSG, Barcelona, Milan',1,'long','k',2,'stub','band'],
+['Ronaldo Nazario','Brazil','🇧🇷','F','Barcelona, Inter, Real Madrid, Milan',1,'bald','k',1,''],
+['Pele','Brazil','🇧🇷','F','Santos, New York Cosmos',1,'buzz','g',3,''],
+['Diego Maradona','Argentina','🇦🇷','F','Boca Juniors, Barcelona, Napoli',1,'curly','k',1,''],
+['Zinedine Zidane','France','🇫🇷','M','Bordeaux, Juventus, Real Madrid',1,'bald','k',1,'stub'],
+['David Beckham','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','M','Man. United, Real Madrid, LA Galaxy, PSG',1,'quiff','b',0,'stub'],
+['Thierry Henry','France','🇫🇷','F','Monaco, Arsenal, Barcelona',1,'buzz','k',2,'stub'],
+['Luka Modric','Croatia','🇭🇷','M','Dinamo Zagreb, Tottenham, Real Madrid, Milan',1,'sidepart','l',0,''],
+['Mohamed Salah','Egypt','🇪🇬','F','Chelsea, Roma, Liverpool',1,'curly','k',1,'full'],
+['Kevin De Bruyne','Belgium','🇧🇪','M','Genk, Chelsea, Wolfsburg, Man. City',1,'short','r',0,'stub'],
+['Robert Lewandowski','Poland','🇵🇱','F','Lech Poznan, Dortmund, Bayern, Barcelona',1,'short','d',0,'stub'],
+['Sergio Ramos','Spain','🇪🇸','D','Sevilla, Real Madrid, PSG',1,'slick','k',0,'stub'],
+['Andres Iniesta','Spain','🇪🇸','M','Barcelona, Vissel Kobe',1,'sidepart','d',0,''],
+['Xavi Hernandez','Spain','🇪🇸','M','Barcelona, Al-Sadd',1,'short','d',0,'stub'],
+['Wayne Rooney','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','F','Everton, Man. United, DC United',1,'buzz','b',0,''],
+['Steven Gerrard','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','M','Liverpool, LA Galaxy',1,'crop','b',0,''],
+['Paolo Maldini','Italy','🇮🇹','D','AC Milan',1,'slick','k',0,''],
+['Gianluigi Buffon','Italy','🇮🇹','P','Parma, Juventus, PSG',1,'short','k',0,'stub'],
+['Manuel Neuer','Germany','🇩🇪','P','Schalke, Bayern',1,'short','l',0,'stub'],
+['Vinicius Junior','Brazil','🇧🇷','F','Flamengo, Real Madrid',1,'crop','k',2,''],
+['Jude Bellingham','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','M','Birmingham, Dortmund, Real Madrid',1,'crop','k',1,''],
+['Harry Kane','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','F','Tottenham, Bayern',1,'short','b',0,'stub'],
+['Son Heung-min','South Korea','🇰🇷','F','Hamburg, Leverkusen, Tottenham, LAFC',1,'quiff','k',0,''],
+['Karim Benzema','France','🇫🇷','F','Lyon, Real Madrid, Al-Ittihad',1,'short','k',1,'stub'],
+['Gheorghe Hagi','Romania','🇷🇴','M','Steaua, Real Madrid, Barcelona, Galatasaray',1,'short','k',0,'stub'],
+
+['Luis Suarez','Uruguay','🇺🇾','F','Ajax, Liverpool, Barcelona, Inter Miami',2,'slick','k',0,'stub'],
+['Sergio Aguero','Argentina','🇦🇷','F','Atletico Madrid, Man. City, Barcelona',2,'short','k',1,'stub'],
+['Didier Drogba','Ivory Coast','🇨🇮','F','Marseille, Chelsea, Galatasaray',2,'buzz','k',3,'stub'],
+["Samuel Eto'o",'Cameroon','🇨🇲','F','Mallorca, Barcelona, Inter',2,'buzz','k',3,'stub'],
+['Andrea Pirlo','Italy','🇮🇹','M','Brescia, Inter, Milan, Juventus',2,'long','b',0,'full'],
+['Francesco Totti','Italy','🇮🇹','M','AS Roma',2,'short','k',0,'stub'],
+['Alessandro Del Piero','Italy','🇮🇹','F','Juventus',2,'sidepart','k',0,'stub'],
+['Roberto Baggio','Italy','🇮🇹','F','Fiorentina, Juventus, Milan, Inter',2,'ponytail','k',0,'goat'],
+['Eric Cantona','France','🇫🇷','F','Auxerre, Leeds, Man. United',2,'slick','k',0,'stub'],
+['Johan Cruyff','Netherlands','🇳🇱','F','Ajax, Barcelona',2,'long','b',0,''],
+['Marco van Basten','Netherlands','🇳🇱','F','Ajax, AC Milan',2,'short','l',0,''],
+['Ruud Gullit','Netherlands','🇳🇱','M','Feyenoord, Milan, Chelsea',2,'dreads','k',3,''],
+['Franz Beckenbauer','Germany','🇩🇪','D','Bayern, New York Cosmos, Hamburg',2,'sidepart','b',0,''],
+['Michel Platini','France','🇫🇷','M','Nancy, Saint-Etienne, Juventus',2,'curly','b',0,''],
+['George Best','Northern Ireland','🇬🇧','F','Manchester United',2,'long','d',0,''],
+['Gareth Bale','Wales','🏴󠁧󠁢󠁷󠁬󠁳󠁿','F','Southampton, Tottenham, Real Madrid, LAFC',2,'bun','d',0,'stub'],
+['Eden Hazard','Belgium','🇧🇪','F','Lille, Chelsea, Real Madrid',2,'short','k',0,'stub'],
+['Antoine Griezmann','France','🇫🇷','F','Real Sociedad, Atletico Madrid, Barcelona',2,'slick','l',0,'stub'],
+['Paul Pogba','France','🇫🇷','M','Man. United, Juventus',2,'spiky','l',3,'stub'],
+["N'Golo Kante",'France','🇫🇷','M','Leicester, Chelsea, Al-Ittihad',2,'crop','k',3,'stub'],
+['Sadio Mane','Senegal','🇸🇳','F','Southampton, Liverpool, Bayern, Al-Nassr',2,'crop','k',3,'stub'],
+['Virgil van Dijk','Netherlands','🇳🇱','D','Celtic, Southampton, Liverpool',2,'short','k',3,'full'],
+['Alisson Becker','Brazil','🇧🇷','P','Internacional, Roma, Liverpool',2,'short','k',1,'stub'],
+['Thibaut Courtois','Belgium','🇧🇪','P','Genk, Chelsea, Atletico Madrid, Real Madrid',2,'short','d',0,'stub'],
+['Marcelo','Brazil','🇧🇷','D','Fluminense, Real Madrid',2,'short','k',1,'full'],
+['Dani Alves','Brazil','🇧🇷','D','Sevilla, Barcelona, Juventus',2,'short','l',1,'full'],
+['Carles Puyol','Spain','🇪🇸','D','FC Barcelona',2,'long','d',0,'full'],
+['Iker Casillas','Spain','🇪🇸','P','Real Madrid, Porto',2,'short','d',0,'stub'],
+['Fernando Torres','Spain','🇪🇸','F','Atletico Madrid, Liverpool, Chelsea, Milan',2,'long','l',0,'','band'],
+['David Villa','Spain','🇪🇸','F','Valencia, Barcelona, New York City',2,'short','k',0,'stub'],
+['Cesc Fabregas','Spain','🇪🇸','M','Arsenal, Barcelona, Chelsea, Monaco',2,'short','d',0,'stub'],
+['Frank Lampard','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','M','West Ham, Chelsea, Man. City',2,'short','d',0,''],
+['John Terry','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','D','Chelsea',2,'buzz','d',0,''],
+['Thomas Muller','Germany','🇩🇪','F','Bayern',2,'spiky','l',0,''],
+['Toni Kroos','Germany','🇩🇪','M','Bayern, Real Madrid',2,'slick','l',0,''],
+['Mesut Ozil','Germany','🇩🇪','M','Werder Bremen, Real Madrid, Arsenal',2,'short','k',1,'stub'],
+['Miroslav Klose','Germany','🇩🇪','F','Kaiserslautern, Werder Bremen, Bayern, Lazio',2,'short','d',0,''],
+['Bastian Schweinsteiger','Germany','🇩🇪','M','Bayern, Man. United, Chicago Fire',2,'slick','b',0,''],
+['Robin van Persie','Netherlands','🇳🇱','F','Feyenoord, Arsenal, Man. United',2,'buzz','b',0,'stub'],
+
+['Arjen Robben','Netherlands','🇳🇱','F','PSV, Chelsea, Real Madrid, Bayern',3,'buzz','d',0,''],
+['Dennis Bergkamp','Netherlands','🇳🇱','F','Ajax, Inter, Arsenal',3,'short','b',0,''],
+['Edinson Cavani','Uruguay','🇺🇾','F','Napoli, PSG, Man. United',3,'slick','k',0,'full'],
+['James Rodriguez','Colombia','🇨🇴','M','Porto, Monaco, Real Madrid, Bayern',3,'short','k',1,'stub'],
+['Roberto Carlos','Brazil','🇧🇷','D','Palmeiras, Inter, Real Madrid, Fenerbahce',3,'buzz','k',1,''],
+['Cafu','Brazil','🇧🇷','D','Sao Paulo, Roma, Milan',3,'buzz','k',2,''],
+['Kaka','Brazil','🇧🇷','M','Sao Paulo, Milan, Real Madrid',3,'short','b',0,''],
+['Rivaldo','Brazil','🇧🇷','M','Palmeiras, Barcelona, Milan',3,'bald','k',2,''],
+['Romario','Brazil','🇧🇷','F','PSV, Barcelona, Flamengo',3,'short','k',1,''],
+['Gabriel Batistuta','Argentina','🇦🇷','F','Fiorentina, Roma',3,'long','l',0,'stub'],
+['Angel Di Maria','Argentina','🇦🇷','F','Benfica, Real Madrid, PSG, Juventus',3,'short','d',0,'stub'],
+['Paulo Dybala','Argentina','🇦🇷','F','Palermo, Juventus, Roma',3,'short','k',0,'goat'],
+['Lamine Yamal','Spain','🇪🇸','F','FC Barcelona',3,'crop','k',1,''],
+['George Weah','Liberia','🇱🇷','F','Monaco, PSG, Milan, Chelsea',3,'buzz','k',3,''],
+['Luis Figo','Portugal','🇵🇹','M','Sporting, Barcelona, Real Madrid, Inter',2,'sidepart','d',0,'stub'],
+['Raul','Spain','🇪🇸','F','Real Madrid, Schalke',2,'short','k',0,'stub'],
+['Eusebio','Portugal','🇵🇹','F','Benfica',3,'buzz','k',3,''],
+['Gerd Muller','Germany','🇩🇪','F','Bayern, Fort Lauderdale',3,'short','b',0,''],
+['Edwin van der Sar','Netherlands','🇳🇱','P','Ajax, Juventus, Fulham, Man. United',3,'buzz','b',0,''],
+['Bobby Charlton','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','M','Manchester United',3,'recede','b',0,''],
+['Oliver Kahn','Germany','🇩🇪','P','Karlsruhe, Bayern',2,'slick','k',0,'stub'],
+['Lothar Matthaus','Germany','🇩🇪','M','Gladbach, Bayern, Inter',3,'recede','b',0,''],
+['Zico','Brazil','🇧🇷','M','Flamengo, Udinese',3,'short','k',1,'stub'],
+['Patrick Vieira','France','🇫🇷','M','Milan, Arsenal, Juventus, Inter',2,'buzz','k',3,''],
+['Ryan Giggs','Wales','🏴󠁧󠁢󠁷󠁬󠁳󠁿','M','Manchester United',2,'sidepart','k',0,''],
+['Paul Scholes','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','M','Manchester United',3,'buzz','r',0,''],
+['Romelu Lukaku','Belgium','🇧🇪','F','Anderlecht, Chelsea, Inter, Man. United',2,'crop','k',3,'stub'],
+['Gerard Pique','Spain','🇪🇸','D','Man. United, Barcelona',2,'short','d',0,'stub'],
+['Peter Schmeichel','Denmark','🇩🇰','P','Man. United, Sporting, Man. City',3,'short','l',0,''],
+['Sergio Busquets','Spain','🇪🇸','M','Barcelona, Inter Miami',2,'sidepart','k',0,'stub'],
+['Bukayo Saka','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','F','Arsenal',2,'crop','k',2,''],
+['Phil Foden','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','M','Manchester City',2,'short','l',0,''],
+['Declan Rice','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','M','West Ham, Arsenal',2,'short','d',0,''],
+['Marcus Rashford','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','F','Manchester United',2,'fadepuff','k',2,'stub'],
+['Raheem Sterling','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','F','Liverpool, Man. City, Chelsea',3,'short','k',2,''],
+['Jack Grealish','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','M','Aston Villa, Man. City',3,'slick','b',0,''],
+['Trent Alexander-Arnold','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','D','Liverpool, Real Madrid',2,'short','k',0,''],
+['Jordan Pickford','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','P','Everton',3,'short','d',0,'stub'],
+['Kyle Walker','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','D','Tottenham, Man. City',3,'buzz','k',2,'stub'],
+['Jamie Vardy','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','F','Leicester',3,'short','b',0,'stub'],
+['Alan Shearer','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','F','Newcastle, Blackburn',2,'bald','k',0,''],
+['Gary Lineker','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','F','Leicester, Barcelona, Tottenham',3,'short','d',0,''],
+['Michael Owen','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','F','Liverpool, Real Madrid',2,'short','d',0,''],
+['Rio Ferdinand','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','D','West Ham, Man. United',3,'buzz','k',2,''],
+['Ashley Cole','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','D','Arsenal, Chelsea',3,'buzz','k',2,''],
+['Paul Gascoigne','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','M','Tottenham, Lazio, Rangers',3,'short','l',0,''],
+['Bobby Moore','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','D','West Ham',3,'short','l',0,''],
+['Jordan Henderson','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','M','Liverpool',3,'short','b',0,'stub'],
+['John Stones','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','D','Everton, Man. City',3,'short','b',0,'stub'],
+['Jadon Sancho','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','F','Dortmund, Man. United',3,'fadepuff','k',2,''],
+['Cole Palmer','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','M','Man. City, Chelsea',3,'short','b',0,''],
+['Ousmane Dembele','France','🇫🇷','F','Dortmund, Barcelona, PSG',2,'crop','k',2,'stub'],
+['Olivier Giroud','France','🇫🇷','F','Arsenal, Chelsea, Milan',2,'slick','d',0,'stub'],
+['Hugo Lloris','France','🇫🇷','P','Lyon, Tottenham',3,'short','d',0,''],
+['Raphael Varane','France','🇫🇷','D','Real Madrid, Man. United',3,'buzz','k',2,''],
+['Aurelien Tchouameni','France','🇫🇷','M','Monaco, Real Madrid',3,'crop','k',2,''],
+['Eduardo Camavinga','France','🇫🇷','M','Rennes, Real Madrid',3,'crop','k',2,''],
+['Kingsley Coman','France','🇫🇷','F','PSG, Juventus, Bayern',3,'crop','k',2,''],
+['Marcel Desailly','France','🇫🇷','D','Milan, Chelsea',3,'buzz','k',2,''],
+['Lilian Thuram','France','🇫🇷','D','Parma, Juventus, Barcelona',3,'buzz','k',2,''],
+['Fabien Barthez','France','🇫🇷','P','Marseille, Man. United',3,'bald','k',0,''],
+['Franck Ribery','France','🇫🇷','F','Marseille, Bayern',3,'short','d',0,'stub'],
+['Claude Makelele','France','🇫🇷','M','Real Madrid, Chelsea',3,'buzz','k',2,''],
+['Didier Deschamps','France','🇫🇷','M','Marseille, Juventus, Chelsea',3,'short','d',0,''],
+['Nicolas Anelka','France','🇫🇷','F','Arsenal, Real Madrid, Chelsea',3,'buzz','k',2,''],
+['Jean-Pierre Papin','France','🇫🇷','F','Marseille, Milan',3,'short','d',0,''],
+['Just Fontaine','France','🇫🇷','F','Reims',3,'slick','d',0,''],
+['William Saliba','France','🇫🇷','D','Arsenal',3,'crop','k',2,''],
+['Michael Olise','France','🇫🇷','F','Crystal Palace, Bayern',3,'crop','k',2,''],
+['Theo Hernandez','France','🇫🇷','D','Real Madrid, Milan',3,'crop','k',0,'stub'],
+['Bixente Lizarazu','France','🇫🇷','D','Bayern, Bordeaux',3,'short','d',0,''],
+['Joshua Kimmich','Germany','🇩🇪','M','Bayern',2,'short','b',0,''],
+['Jamal Musiala','Germany','🇩🇪','M','Bayern',2,'curly','k',1,''],
+['Florian Wirtz','Germany','🇩🇪','M','Leverkusen',2,'short','b',0,''],
+['Kai Havertz','Germany','🇩🇪','F','Leverkusen, Chelsea, Arsenal',3,'short','b',0,''],
+['Ilkay Gundogan','Germany','🇩🇪','M','Dortmund, Man. City',3,'short','k',0,'stub'],
+['Leroy Sane','Germany','🇩🇪','F','Man. City, Bayern',3,'curly','k',1,''],
+['Serge Gnabry','Germany','🇩🇪','F','Arsenal, Bayern',3,'crop','k',2,'stub'],
+['Marc-Andre ter Stegen','Germany','🇩🇪','P','Barcelona',3,'short','d',0,''],
+['Antonio Rudiger','Germany','🇩🇪','D','Chelsea, Real Madrid',3,'crop','k',2,'stub'],
+['Mats Hummels','Germany','🇩🇪','D','Dortmund, Bayern',3,'short','d',0,'stub'],
+['Jerome Boateng','Germany','🇩🇪','D','Bayern',3,'buzz','k',2,'full'],
+['Philipp Lahm','Germany','🇩🇪','D','Bayern',2,'short','d',0,''],
+['Michael Ballack','Germany','🇩🇪','M','Leverkusen, Bayern, Chelsea',3,'short','d',0,''],
+['Jurgen Klinsmann','Germany','🇩🇪','F','Stuttgart, Inter, Tottenham',3,'short','l',0,''],
+['Rudi Voller','Germany','🇩🇪','F','Roma, Werder Bremen',3,'curly','d',0,'stub'],
+['Lukas Podolski','Germany','🇩🇪','F','Koln, Bayern, Arsenal',3,'short','d',0,''],
+['Mario Gotze','Germany','🇩🇪','M','Dortmund, Bayern',3,'short','b',0,''],
+['Marco Reus','Germany','🇩🇪','F','Dortmund',3,'short','b',0,'stub'],
+['Mario Gomez','Germany','🇩🇪','F','Stuttgart, Bayern',3,'short','d',0,'stub'],
+['Rodri','Spain','🇪🇸','M','Atletico, Man. City',2,'short','d',0,''],
+['Dani Carvajal','Spain','🇪🇸','D','Real Madrid',3,'short','d',0,'stub'],
+['Alvaro Morata','Spain','🇪🇸','F','Real Madrid, Juventus, Chelsea',3,'short','d',0,'stub'],
+['Jordi Alba','Spain','🇪🇸','D','Barcelona',3,'short','d',0,'stub'],
+['Xabi Alonso','Spain','🇪🇸','M','Liverpool, Real Madrid, Bayern',2,'short','d',0,'stub'],
+['David Silva','Spain','🇪🇸','M','Valencia, Man. City',3,'buzz','d',0,''],
+['Juan Mata','Spain','🇪🇸','M','Chelsea, Man. United',3,'short','d',0,''],
+['Fernando Hierro','Spain','🇪🇸','D','Real Madrid',3,'bald','k',0,''],
+['Nico Williams','Spain','🇪🇸','F','Athletic Bilbao',3,'short','k',2,''],
+['Unai Simon','Spain','🇪🇸','P','Athletic Bilbao',3,'short','d',0,''],
+['Gavi','Spain','🇪🇸','M','Barcelona',3,'short','d',0,''],
+['Diego Costa','Spain','🇪🇸','F','Atletico, Chelsea',3,'short','k',0,'stub'],
+['Koke','Spain','🇪🇸','M','Atletico Madrid',3,'slick','d',0,''],
+['Luis Enrique','Spain','🇪🇸','M','Real Madrid, Barcelona',3,'short','d',0,''],
+['Santi Cazorla','Spain','🇪🇸','M','Villarreal, Arsenal',3,'short','d',0,''],
+['Dani Olmo','Spain','🇪🇸','M','Leipzig, Barcelona',3,'slick','d',0,''],
+['Gianluigi Donnarumma','Italy','🇮🇹','P','Milan, PSG, Man. City',2,'short','d',0,''],
+['Federico Chiesa','Italy','🇮🇹','F','Fiorentina, Juventus, Liverpool',3,'slick','d',0,'stub'],
+['Nicolo Barella','Italy','🇮🇹','M','Inter',3,'short','d',0,'stub'],
+['Marco Verratti','Italy','🇮🇹','M','PSG',3,'slick','d',0,'stub'],
+['Jorginho','Italy','🇮🇹','M','Napoli, Chelsea, Arsenal',3,'slick','d',0,'stub'],
+['Giorgio Chiellini','Italy','🇮🇹','D','Juventus',2,'short','d',0,'full'],
+['Leonardo Bonucci','Italy','🇮🇹','D','Juventus, Milan',3,'short','d',0,'full'],
+['Fabio Cannavaro','Italy','🇮🇹','D','Parma, Juventus, Real Madrid',2,'buzz','d',0,''],
+['Alessandro Nesta','Italy','🇮🇹','D','Lazio, Milan',3,'short','d',0,''],
+['Franco Baresi','Italy','🇮🇹','D','Milan',3,'short','d',0,''],
+['Gennaro Gattuso','Italy','🇮🇹','M','Milan',3,'short','d',0,'stub'],
+['Filippo Inzaghi','Italy','🇮🇹','F','Juventus, Milan',3,'short','d',0,''],
+['Christian Vieri','Italy','🇮🇹','F','Juventus, Inter',3,'buzz','d',0,'stub'],
+['Luca Toni','Italy','🇮🇹','F','Fiorentina, Bayern',3,'buzz','d',0,'stub'],
+['Daniele De Rossi','Italy','🇮🇹','M','Roma',3,'short','d',0,'stub'],
+['Mario Balotelli','Italy','🇮🇹','F','Inter, Man. City, Milan',2,'fadepuff','k',2,''],
+['Ciro Immobile','Italy','🇮🇹','F','Lazio',3,'short','d',0,'full'],
+['Paolo Rossi','Italy','🇮🇹','F','Juventus',3,'short','d',0,''],
+['Dino Zoff','Italy','🇮🇹','P','Juventus',3,'short','d',0,''],
+['Gianfranco Zola','Italy','🇮🇹','F','Napoli, Parma, Chelsea',3,'short','d',0,''],
+['Lorenzo Insigne','Italy','🇮🇹','F','Napoli',3,'slick','d',0,'stub'],
+['Alessandro Bastoni','Italy','🇮🇹','D','Inter',3,'short','d',0,''],
+['Rodrygo','Brazil','🇧🇷','F','Santos, Real Madrid',3,'crop','k',2,''],
+['Raphinha','Brazil','🇧🇷','F','Leeds, Barcelona',3,'buzz','k',1,'stub'],
+['Richarlison','Brazil','🇧🇷','F','Everton, Tottenham',3,'buzz','k',2,''],
+['Gabriel Jesus','Brazil','🇧🇷','F','Man. City, Arsenal',3,'short','k',1,''],
+['Thiago Silva','Brazil','🇧🇷','D','Milan, PSG, Chelsea',3,'short','k',1,''],
+['Marquinhos','Brazil','🇧🇷','D','PSG',3,'short','k',1,'stub'],
+['Philippe Coutinho','Brazil','🇧🇷','M','Liverpool, Barcelona',3,'short','d',0,'stub'],
+['Willian','Brazil','🇧🇷','F','Chelsea',3,'short','k',1,'stub'],
+['David Luiz','Brazil','🇧🇷','D','Chelsea, PSG',3,'curly','k',0,'stub'],
+['Hulk','Brazil','🇧🇷','F','Porto, Zenit',3,'buzz','k',2,'stub'],
+['Ederson','Brazil','🇧🇷','P','Benfica, Man. City',3,'short','k',2,'stub'],
+['Fernandinho','Brazil','🇧🇷','M','Shakhtar, Man. City',3,'short','k',2,''],
+['Lucas Paqueta','Brazil','🇧🇷','M','Milan, Lyon, West Ham',3,'slick','k',1,'stub'],
+['Bruno Guimaraes','Brazil','🇧🇷','M','Lyon, Newcastle',3,'short','d',0,'stub'],
+['Gabriel Martinelli','Brazil','🇧🇷','F','Arsenal',3,'short','k',1,''],
+['Endrick','Brazil','🇧🇷','F','Palmeiras, Real Madrid',3,'short','k',1,''],
+['Garrincha','Brazil','🇧🇷','F','Botafogo',3,'short','k',2,''],
+['Socrates','Brazil','🇧🇷','M','Corinthians',3,'curly','d',0,'full'],
+['Taffarel','Brazil','🇧🇷','P','Parma, Atletico Mineiro',3,'bald','k',1,'stub'],
+['Julio Cesar','Brazil','🇧🇷','P','Inter, Flamengo',3,'short','k',1,'stub'],
+['Adriano','Brazil','🇧🇷','F','Inter, Flamengo',3,'buzz','k',2,'stub'],
+['Robinho','Brazil','🇧🇷','F','Santos, Real Madrid, Man. City',3,'short','k',2,''],
+['Gilberto Silva','Brazil','🇧🇷','M','Arsenal',3,'buzz','k',2,''],
+['Jairzinho','Brazil','🇧🇷','F','Botafogo',3,'afro','k',2,''],
+['Emiliano Martinez','Argentina','🇦🇷','P','Aston Villa',2,'slick','k',0,'stub'],
+['Enzo Fernandez','Argentina','🇦🇷','M','Benfica, Chelsea',3,'slick','d',0,''],
+['Alexis Mac Allister','Argentina','🇦🇷','M','Brighton, Liverpool',3,'short','d',0,'stub'],
+['Julian Alvarez','Argentina','🇦🇷','F','River Plate, Man. City, Atletico',3,'short','d',0,''],
+['Rodrigo De Paul','Argentina','🇦🇷','M','Udinese, Atletico Madrid',3,'short','d',0,'stub'],
+['Nicolas Otamendi','Argentina','🇦🇷','D','Porto, Benfica',3,'short','d',0,'full'],
+['Cristian Romero','Argentina','🇦🇷','D','Atalanta, Tottenham',3,'short','d',0,'stub'],
+['Gonzalo Higuain','Argentina','🇦🇷','F','Real Madrid, Napoli, Juventus',3,'buzz','d',0,'stub'],
+['Carlos Tevez','Argentina','🇦🇷','F','Man. United, Man. City, Juventus',3,'buzz','d',1,'stub'],
+['Javier Mascherano','Argentina','🇦🇷','M','Liverpool, Barcelona',3,'short','d',0,''],
+['Juan Roman Riquelme','Argentina','🇦🇷','M','Boca Juniors, Villarreal',3,'short','d',0,''],
+['Mario Kempes','Argentina','🇦🇷','F','Valencia, River Plate',3,'longwide','d',0,''],
+['Hernan Crespo','Argentina','🇦🇷','F','Parma, Inter, Chelsea',3,'longwide','d',0,'stub'],
+['Javier Zanetti','Argentina','🇦🇷','D','Inter',3,'short','d',0,''],
+['Claudio Caniggia','Argentina','🇦🇷','F','Roma, Atalanta',3,'long','l',0,''],
+['Diego Simeone','Argentina','🇦🇷','M','Atletico, Inter, Lazio',3,'slick','d',0,'stub'],
+['Pablo Aimar','Argentina','🇦🇷','M','Valencia, River Plate',3,'short','d',0,''],
+['Bruno Fernandes','Portugal','🇵🇹','M','Sporting, Man. United',2,'short','d',0,'stub'],
+['Bernardo Silva','Portugal','🇵🇹','M','Monaco, Man. City',2,'curly','d',0,''],
+['Ruben Dias','Portugal','🇵🇹','D','Benfica, Man. City',3,'short','d',0,'stub'],
+['Joao Felix','Portugal','🇵🇹','F','Benfica, Atletico, Barcelona',3,'slick','d',0,'stub'],
+['Rafael Leao','Portugal','🇵🇹','F','Lille, Milan',3,'twists','k',2,'stub'],
+['Diogo Jota','Portugal','🇵🇹','F','Wolves, Liverpool',3,'short','d',0,'stub'],
+['Pepe','Portugal','🇵🇹','D','Porto, Real Madrid',3,'bald','d',0,'stub'],
+['Rui Patricio','Portugal','🇵🇹','P','Sporting, Wolves',3,'short','d',0,''],
+['Nani','Portugal','🇵🇹','F','Sporting, Man. United',3,'short','k',2,''],
+['Ricardo Quaresma','Portugal','🇵🇹','F','Porto, Inter',3,'ponytail','d',0,'stub'],
+['Deco','Portugal','🇵🇹','M','Porto, Barcelona, Chelsea',3,'buzz','d',1,'stub'],
+['Rui Costa','Portugal','🇵🇹','M','Benfica, Fiorentina, Milan',3,'bald','d',0,''],
+['Joao Cancelo','Portugal','🇵🇹','D','Benfica, Juventus, Man. City',3,'short','d',0,'stub'],
+['Paulo Futre','Portugal','🇵🇹','F','Porto, Atletico Madrid',3,'short','d',0,''],
+['Vitinha','Portugal','🇵🇹','M','Porto, PSG',3,'short','d',0,''],
+['Frenkie de Jong','Netherlands','🇳🇱','M','Ajax, Barcelona',2,'short','b',0,''],
+['Memphis Depay','Netherlands','🇳🇱','F','PSV, Man. United, Barcelona',3,'curly','d',1,'stub'],
+['Matthijs de Ligt','Netherlands','🇳🇱','D','Ajax, Juventus, Bayern',3,'short','l',0,''],
+['Cody Gakpo','Netherlands','🇳🇱','F','PSV, Liverpool',3,'short','k',2,''],
+['Georginio Wijnaldum','Netherlands','🇳🇱','M','Newcastle, Liverpool, PSG',3,'short','k',2,'stub'],
+['Clarence Seedorf','Netherlands','🇳🇱','M','Ajax, Real Madrid, Milan',3,'buzz','k',2,''],
+['Edgar Davids','Netherlands','🇳🇱','M','Ajax, Juventus',3,'buzz','k',2,'stub'],
+['Patrick Kluivert','Netherlands','🇳🇱','F','Ajax, Barcelona',3,'short','k',2,'stub'],
+['Frank Rijkaard','Netherlands','🇳🇱','M','Ajax, Milan',3,'short','k',2,''],
+['Ronald Koeman','Netherlands','🇳🇱','D','Barcelona, Ajax',3,'short','l',0,''],
+['Marc Overmars','Netherlands','🇳🇱','F','Ajax, Arsenal, Barcelona',3,'short','d',0,''],
+['Ruud van Nistelrooy','Netherlands','🇳🇱','F','PSV, Man. United, Real Madrid',3,'short','d',0,'stub'],
+['Jaap Stam','Netherlands','🇳🇱','D','Man. United, Milan',3,'bald','k',0,''],
+['Frank de Boer','Netherlands','🇳🇱','D','Ajax, Barcelona',3,'short','l',0,''],
+['Dirk Kuyt','Netherlands','🇳🇱','F','Feyenoord, Liverpool',3,'short','l',0,''],
+['Rafael van der Vaart','Netherlands','🇳🇱','M','Ajax, Real Madrid, Tottenham',3,'short','l',0,''],
+['Denzel Dumfries','Netherlands','🇳🇱','D','PSV, Inter',3,'short','k',2,'stub'],
+['Johan Neeskens','Netherlands','🇳🇱','M','Ajax, Barcelona',3,'short','d',0,'stub'],
+['Jan Vertonghen','Belgium','🇧🇪','D','Ajax, Tottenham',3,'short','d',0,'full'],
+['Dries Mertens','Belgium','🇧🇪','F','Napoli',3,'short','d',0,'stub'],
+['Axel Witsel','Belgium','🇧🇪','M','Zenit, Dortmund',3,'afro','k',2,''],
+['Vincent Kompany','Belgium','🇧🇪','D','Man. City',3,'short','k',2,'stub'],
+['Jeremy Doku','Belgium','🇧🇪','F','Rennes, Man. City',3,'short','k',2,''],
+['Leandro Trossard','Belgium','🇧🇪','F','Brighton, Arsenal',3,'short','d',0,'stub'],
+['Youri Tielemans','Belgium','🇧🇪','M','Leicester, Aston Villa',3,'short','d',0,''],
+['Enzo Scifo','Belgium','🇧🇪','M','Anderlecht, Inter',3,'curly','d',0,''],
+['Marouane Fellaini','Belgium','🇧🇪','M','Everton, Man. United',3,'afro','k',2,'stub'],
+['Toby Alderweireld','Belgium','🇧🇪','D','Ajax, Tottenham',3,'short','d',0,'stub'],
+['Ivan Rakitic','Croatia','🇭🇷','M','Sevilla, Barcelona',3,'short','d',0,'stub'],
+['Mateo Kovacic','Croatia','🇭🇷','M','Inter, Real Madrid, Chelsea',3,'short','d',0,''],
+['Ivan Perisic','Croatia','🇭🇷','F','Inter, Tottenham',3,'short','d',0,'stub'],
+['Mario Mandzukic','Croatia','🇭🇷','F','Bayern, Juventus',3,'buzz','d',0,'full'],
+['Josko Gvardiol','Croatia','🇭🇷','D','Leipzig, Man. City',3,'short','d',0,''],
+['Davor Suker','Croatia','🇭🇷','F','Real Madrid, Sevilla',3,'short','d',0,''],
+['Zvonimir Boban','Croatia','🇭🇷','M','Milan',3,'longwide','d',0,''],
+['Robert Prosinecki','Croatia','🇭🇷','M','Red Star, Real Madrid',3,'longwide','d',0,''],
+['Darijo Srna','Croatia','🇭🇷','D','Shakhtar',3,'short','d',0,'stub'],
+['Marcelo Brozovic','Croatia','🇭🇷','M','Inter',3,'short','d',0,'stub'],
+['Federico Valverde','Uruguay','🇺🇾','M','Real Madrid',2,'short','d',0,'stub'],
+['Darwin Nunez','Uruguay','🇺🇾','F','Benfica, Liverpool',3,'short','d',0,'stub'],
+['Diego Forlan','Uruguay','🇺🇾','F','Atletico Madrid, Inter',3,'longwide','l',0,'stub'],
+['Diego Godin','Uruguay','🇺🇾','D','Atletico Madrid, Inter',3,'longwide','d',0,'full'],
+['Fernando Muslera','Uruguay','🇺🇾','P','Galatasaray',3,'short','d',0,'stub'],
+['Enzo Francescoli','Uruguay','🇺🇾','F','River Plate, Marseille',3,'longwide','d',0,''],
+['Alvaro Recoba','Uruguay','🇺🇾','F','Inter',3,'bald','k',0,''],
+['Rodrigo Bentancur','Uruguay','🇺🇾','M','Juventus, Tottenham',3,'short','d',0,''],
+['Luis Diaz','Colombia','🇨🇴','F','Porto, Liverpool',3,'short','k',1,'stub'],
+['Juan Cuadrado','Colombia','🇨🇴','F','Fiorentina, Juventus',3,'short','k',1,'stub'],
+['David Ospina','Colombia','🇨🇴','P','Arsenal, Napoli',3,'short','k',1,'stub'],
+['Faustino Asprilla','Colombia','🇨🇴','F','Parma, Newcastle',3,'short','k',1,''],
+['Rene Higuita','Colombia','🇨🇴','P','Atletico Nacional',3,'curly','k',1,'stub'],
+['Yerry Mina','Colombia','🇨🇴','D','Barcelona, Everton',3,'short','k',2,'stub'],
+['Alexis Sanchez','Chile','🇨🇱','F','Barcelona, Arsenal, Inter',2,'short','k',1,'stub'],
+['Arturo Vidal','Chile','🇨🇱','M','Juventus, Bayern, Barcelona',3,'fadepuff','k',1,'stub'],
+['Claudio Bravo','Chile','🇨🇱','P','Barcelona, Man. City',3,'short','k',1,'stub'],
+['Ivan Zamorano','Chile','🇨🇱','F','Inter, Real Madrid',3,'buzz','k',1,''],
+['Marcelo Salas','Chile','🇨🇱','F','River Plate, Lazio, Juventus',3,'short','k',1,''],
+['Gary Medel','Chile','🇨🇱','D','Inter, Besiktas',3,'buzz','k',1,'stub'],
+['Paolo Guerrero','Peru','🇵🇪','F','Bayern, Corinthians',3,'short','k',1,'stub'],
+['Teofilo Cubillas','Peru','🇵🇪','M','Alianza Lima',3,'afro','k',1,'stub'],
+['Jose Luis Chilavert','Paraguay','🇵🇾','P','Velez Sarsfield',3,'long','k',1,'stub'],
+['Roque Santa Cruz','Paraguay','🇵🇾','F','Bayern, Blackburn',3,'short','k',1,''],
+['Miguel Almiron','Paraguay','🇵🇾','M','Atlanta, Newcastle',3,'long','k',1,''],
+['Moises Caicedo','Ecuador','🇪🇨','M','Brighton, Chelsea',3,'short','k',2,''],
+['Antonio Valencia','Ecuador','🇪🇨','D','Man. United',3,'short','k',2,''],
+['Hirving Lozano','Mexico','🇲🇽','F','PSV, Napoli',3,'short','k',1,''],
+['Raul Jimenez','Mexico','🇲🇽','F','Benfica, Wolves',3,'short','k',1,''],
+['Guillermo Ochoa','Mexico','🇲🇽','P','Ajaccio, Malaga',3,'long','k',1,'stub'],
+['Javier Hernandez','Mexico','🇲🇽','F','Man. United, Real Madrid, Leverkusen',3,'short','k',1,'stub'],
+['Rafael Marquez','Mexico','🇲🇽','D','Barcelona, Monaco',3,'short','k',1,'stub'],
+['Hugo Sanchez','Mexico','🇲🇽','F','Real Madrid, Atletico',3,'short','k',1,'stub'],
+['Cuauhtemoc Blanco','Mexico','🇲🇽','F','America, Valladolid',3,'bald','k',1,''],
+['Andres Guardado','Mexico','🇲🇽','M','Bayer Leverkusen, Betis',3,'short','k',1,''],
+['Santiago Gimenez','Mexico','🇲🇽','F','Cruz Azul, Feyenoord, Milan',3,'short','k',1,''],
+['Christian Pulisic','USA','🇺🇸','F','Dortmund, Chelsea, Milan',2,'short','d',0,''],
+['Landon Donovan','USA','🇺🇸','F','LA Galaxy',3,'short','d',0,''],
+['Clint Dempsey','USA','🇺🇸','F','Fulham, Tottenham, Seattle',3,'short','d',0,'stub'],
+['Tim Howard','USA','🇺🇸','P','Man. United, Everton',3,'buzz','k',1,'stub'],
+['Weston McKennie','USA','🇺🇸','M','Schalke, Juventus',3,'short','l',0,''],
+['Alphonso Davies','Canada','🇨🇦','D','Bayern',2,'short','k',3,''],
+['Jonathan David','Canada','🇨🇦','F','Gent, Lille',3,'short','k',3,''],
+['Takefusa Kubo','Japan','🇯🇵','F','Real Madrid, Real Sociedad',3,'short','k',1,''],
+['Kaoru Mitoma','Japan','🇯🇵','F','Brighton',3,'short','k',1,''],
+['Shinji Kagawa','Japan','🇯🇵','M','Dortmund, Man. United',3,'short','k',1,''],
+['Keisuke Honda','Japan','🇯🇵','M','CSKA Moscow, Milan',3,'buzz','l',1,'stub'],
+['Hidetoshi Nakata','Japan','🇯🇵','M','Perugia, Roma',3,'short','b',1,''],
+['Takumi Minamino','Japan','🇯🇵','F','Salzburg, Liverpool, Monaco',3,'short','k',1,''],
+['Wataru Endo','Japan','🇯🇵','M','Stuttgart, Liverpool',3,'short','k',1,''],
+['Park Ji-sung','South Korea','🇰🇷','M','PSV, Man. United',3,'short','k',1,''],
+['Lee Kang-in','South Korea','🇰🇷','M','Valencia, PSG',3,'short','k',1,''],
+['Kim Min-jae','South Korea','🇰🇷','D','Napoli, Bayern',3,'short','k',1,''],
+['Hwang Hee-chan','South Korea','🇰🇷','F','Salzburg, Wolves',3,'short','k',1,''],
+['Cha Bum-kun','South Korea','🇰🇷','F','Eintracht Frankfurt, Leverkusen',3,'short','k',1,''],
+['Tim Cahill','Australia','🇦🇺','M','Everton, New York Red Bulls',3,'short','d',0,'stub'],
+['Harry Kewell','Australia','🇦🇺','F','Leeds, Liverpool, Galatasaray',3,'short','l',0,'stub'],
+['Mark Viduka','Australia','🇦🇺','F','Celtic, Leeds',3,'short','k',0,'stub'],
+['Ali Daei','Iran','🇮🇷','F','Bayern, Arminia Bielefeld',3,'bald','k',1,''],
+['Mehdi Taremi','Iran','🇮🇷','F','Porto, Inter',3,'short','k',1,'stub'],
+['Hakim Ziyech','Morocco','🇲🇦','M','Ajax, Chelsea, Galatasaray',3,'short','k',1,'stub'],
+['Yassine Bounou','Morocco','🇲🇦','P','Sevilla, Al Hilal',3,'short','k',1,'stub'],
+['Youssef En-Nesyri','Morocco','🇲🇦','F','Sevilla',3,'short','k',2,''],
+['Sofyan Amrabat','Morocco','🇲🇦','M','Fiorentina, Man. United',3,'short','k',1,'stub'],
+['Noussair Mazraoui','Morocco','🇲🇦','D','Ajax, Bayern, Man. United',3,'short','k',1,'stub'],
+['Riyad Mahrez','Algeria','🇩🇿','F','Leicester, Man. City',2,'short','k',1,'stub'],
+['Rabah Madjer','Algeria','🇩🇿','F','Porto',3,'short','k',1,'stub'],
+['Ismael Bennacer','Algeria','🇩🇿','M','Empoli, Milan',3,'short','k',1,'stub'],
+['Mohamed Elneny','Egypt','🇪🇬','M','Arsenal',3,'short','k',1,'stub'],
+['Mido','Egypt','🇪🇬','F','Ajax, Roma, Tottenham',3,'short','k',1,'stub'],
+['Essam El-Hadary','Egypt','🇪🇬','P','Al Ahly',3,'short','k',1,'stub'],
+['Mohamed Aboutrika','Egypt','🇪🇬','M','Al Ahly',3,'short','k',1,'stub'],
+['Omar Marmoush','Egypt','🇪🇬','F','Frankfurt, Man. City',3,'short','k',1,'stub'],
+['Jay-Jay Okocha','Nigeria','🇳🇬','M','Eintracht Frankfurt, PSG, Bolton',3,'bald','k',3,''],
+['Nwankwo Kanu','Nigeria','🇳🇬','F','Ajax, Inter, Arsenal',3,'buzz','k',3,''],
+['Victor Moses','Nigeria','🇳🇬','F','Wigan, Chelsea',3,'short','k',3,''],
+['Ahmed Musa','Nigeria','🇳🇬','F','CSKA Moscow, Leicester',3,'buzz','k',3,'stub'],
+['Wilfred Ndidi','Nigeria','🇳🇬','M','Genk, Leicester',3,'short','k',3,''],
+['Ademola Lookman','Nigeria','🇳🇬','F','Atalanta',3,'short','k',3,''],
+['John Obi Mikel','Nigeria','🇳🇬','M','Chelsea',3,'short','k',3,'stub'],
+['Vincent Enyeama','Nigeria','🇳🇬','P','Lille',3,'short','k',3,''],
+['Michael Essien','Ghana','🇬🇭','M','Lyon, Chelsea, Real Madrid',3,'buzz','k',3,'stub'],
+['Asamoah Gyan','Ghana','🇬🇭','F','Sunderland, Al Ain',3,'short','k',3,''],
+['Abedi Pele','Ghana','🇬🇭','M','Marseille, Torino',3,'short','k',3,''],
+['Thomas Partey','Ghana','🇬🇭','M','Atletico Madrid, Arsenal',3,'short','k',3,'stub'],
+['Mohammed Kudus','Ghana','🇬🇭','F','Ajax, West Ham',3,'short','k',3,''],
+['Andre Ayew','Ghana','🇬🇭','F','Marseille, Swansea',3,'short','k',3,'stub'],
+['Roger Milla','Cameroon','🇨🇲','F','Saint-Etienne, Montpellier',3,'short','k',3,''],
+['Rigobert Song','Cameroon','🇨🇲','D','Liverpool, West Ham',3,'buzz','k',3,''],
+['Andre Onana','Cameroon','🇨🇲','P','Ajax, Inter, Man. United',3,'short','k',3,'stub'],
+['Vincent Aboubakar','Cameroon','🇨🇲','F','Porto, Besiktas',3,'short','k',3,'stub'],
+['Kolo Toure','Ivory Coast','🇨🇮','D','Arsenal, Man. City',3,'short','k',3,''],
+['Salomon Kalou','Ivory Coast','🇨🇮','F','Feyenoord, Chelsea',3,'short','k',3,''],
+['Gervinho','Ivory Coast','🇨🇮','F','Lille, Arsenal, Roma',3,'short','k',3,''],
+['Wilfried Zaha','Ivory Coast','🇨🇮','F','Crystal Palace',3,'fadepuff','k',3,''],
+['Sebastien Haller','Ivory Coast','🇨🇮','F','Ajax, Dortmund',3,'short','k',3,''],
+['Kalidou Koulibaly','Senegal','🇸🇳','D','Napoli, Chelsea',3,'short','k',3,'stub'],
+['Edouard Mendy','Senegal','🇸🇳','P','Chelsea',3,'short','k',3,''],
+['Idrissa Gueye','Senegal','🇸🇳','M','Everton, PSG',3,'short','k',3,''],
+['El Hadji Diouf','Senegal','🇸🇳','F','Liverpool, Bolton',3,'short','k',3,''],
+['Nicolas Jackson','Senegal','🇸🇳','F','Villarreal, Chelsea',3,'short','k',3,''],
+['Seydou Keita','Mali','🇲🇱','M','Barcelona, Valencia',3,'buzz','k',3,''],
+['Frederic Kanoute','Mali','🇲🇱','F','Sevilla, Tottenham',3,'buzz','k',3,'stub'],
+['Emmanuel Adebayor','Togo','🇹🇬','F','Arsenal, Man. City, Real Madrid',3,'buzz','k',3,'stub'],
+['Pierre-Emerick Aubameyang','Gabon','🇬🇦','F','Dortmund, Arsenal, Barcelona',2,'fadepuff','k',2,'stub'],
+['Benni McCarthy','South Africa','🇿🇦','F','Porto, Blackburn',3,'buzz','k',3,'stub'],
+['Henrik Larsson','Sweden','🇸🇪','F','Celtic, Barcelona',3,'dreads','l',0,'stub'],
+['Freddie Ljungberg','Sweden','🇸🇪','M','Arsenal',3,'sidepart','r',0,''],
+['Alexander Isak','Sweden','🇸🇪','F','Real Sociedad, Newcastle',3,'short','k',3,''],
+['Dejan Kulusevski','Sweden','🇸🇪','F','Juventus, Tottenham',3,'short','d',0,''],
+['Victor Lindelof','Sweden','🇸🇪','D','Benfica, Man. United',3,'short','l',0,'stub'],
+['Tomas Brolin','Sweden','🇸🇪','F','Parma, Leeds',3,'short','l',0,''],
+['Martin Odegaard','Norway','🇳🇴','M','Real Madrid, Arsenal',2,'short','l',0,''],
+['Ole Gunnar Solskjaer','Norway','🇳🇴','F','Man. United',3,'short','l',0,''],
+['Alexander Sorloth','Norway','🇳🇴','F','Villarreal, Atletico',3,'bun','l',0,'stub'],
+['John Arne Riise','Norway','🇳🇴','D','Liverpool, Roma',3,'short','l',0,''],
+['Christian Eriksen','Denmark','🇩🇰','M','Ajax, Tottenham, Man. United',2,'short','l',0,''],
+['Kasper Schmeichel','Denmark','🇩🇰','P','Leicester',3,'short','l',0,'stub'],
+['Michael Laudrup','Denmark','🇩🇰','M','Juventus, Barcelona, Real Madrid',3,'short','l',0,''],
+['Brian Laudrup','Denmark','🇩🇰','F','Milan, Rangers, Chelsea',3,'short','l',0,''],
+['Pierre-Emile Hojbjerg','Denmark','🇩🇰','M','Bayern, Tottenham',3,'short','k',0,'stub'],
+['Simon Kjaer','Denmark','🇩🇰','D','Milan, Roma',3,'short','l',0,'stub'],
+['Rasmus Hojlund','Denmark','🇩🇰','F','Atalanta, Man. United',3,'short','l',0,''],
+['Jon Dahl Tomasson','Denmark','🇩🇰','F','Milan, Feyenoord',3,'short','l',0,''],
+['Jari Litmanen','Finland','🇫🇮','F','Ajax, Barcelona, Liverpool',3,'short','l',0,''],
+['Gylfi Sigurdsson','Iceland','🇮🇸','M','Swansea, Everton',3,'short','l',0,'stub'],
+['Kenny Dalglish','Scotland','🏴󠁧󠁢󠁳󠁣󠁴󠁿','F','Liverpool, Celtic',3,'short','d',0,''],
+['Andy Robertson','Scotland','🏴󠁧󠁢󠁳󠁣󠁴󠁿','D','Hull, Liverpool',3,'short','d',0,'stub'],
+['Scott McTominay','Scotland','🏴󠁧󠁢󠁳󠁣󠁴󠁿','M','Man. United, Napoli',3,'short','d',0,'stub'],
+['Denis Law','Scotland','🏴󠁧󠁢󠁳󠁣󠁴󠁿','F','Manchester United',3,'short','l',0,''],
+['Roy Keane','Ireland','🇮🇪','M','Man. United',3,'short','d',0,''],
+['Robbie Keane','Ireland','🇮🇪','F','Tottenham, LA Galaxy',3,'short','d',0,''],
+['Shay Given','Ireland','🇮🇪','P','Newcastle, Man. City',3,'short','d',0,'stub'],
+['Paul McGrath','Ireland','🇮🇪','D','Aston Villa, Man. United',3,'buzz','k',2,''],
+['Aaron Ramsey','Wales','🏴󠁧󠁢󠁷󠁬󠁳󠁿','M','Arsenal, Juventus',3,'short','d',0,'stub'],
+['Ian Rush','Wales','🏴󠁧󠁢󠁷󠁬󠁳󠁿','F','Liverpool, Juventus',3,'short','d',0,'stub'],
+['Wojciech Szczesny','Poland','🇵🇱','P','Arsenal, Juventus, Barcelona',3,'short','d',0,'stub'],
+['Piotr Zielinski','Poland','🇵🇱','M','Napoli, Inter',3,'short','d',0,'stub'],
+['Zbigniew Boniek','Poland','🇵🇱','F','Juventus, Roma',3,'short','d',0,'stub'],
+['Arkadiusz Milik','Poland','🇵🇱','F','Ajax, Napoli, Juventus',3,'short','d',0,'stub'],
+['Jerzy Dudek','Poland','🇵🇱','P','Liverpool, Real Madrid',3,'buzz','d',0,''],
+['Pavel Nedved','Czechia','🇨🇿','M','Lazio, Juventus',3,'long','l',0,''],
+['Petr Cech','Czechia','🇨🇿','P','Chelsea, Arsenal',2,'bald','k',0,''],
+['Tomas Rosicky','Czechia','🇨🇿','M','Dortmund, Arsenal',3,'short','d',0,''],
+['Karel Poborsky','Czechia','🇨🇿','M','Man. United, Benfica',3,'short','d',0,''],
+['Tomas Soucek','Czechia','🇨🇿','M','West Ham',3,'buzz','d',0,'stub'],
+['Patrik Schick','Czechia','🇨🇿','F','Roma, Leverkusen',3,'short','d',0,''],
+['Marek Hamsik','Slovakia','🇸🇰','M','Napoli',3,'fadepuff','d',0,''],
+['Ferenc Puskas','Hungary','🇭🇺','F','Honved, Real Madrid',3,'short','d',0,''],
+['Dominik Szoboszlai','Hungary','🇭🇺','M','Leipzig, Liverpool',3,'short','d',0,''],
+['David Alaba','Austria','🇦🇹','D','Bayern, Real Madrid',3,'short','k',2,'stub'],
+['Marko Arnautovic','Austria','🇦🇹','F','Stoke, West Ham, Inter',3,'short','d',0,'stub'],
+['Marcel Sabitzer','Austria','🇦🇹','M','Leipzig, Bayern, Dortmund',3,'short','d',0,'stub'],
+['Toni Polster','Austria','🇦🇹','F','Sevilla, Torino',3,'short','d',0,''],
+['Granit Xhaka','Switzerland','🇨🇭','M','Arsenal, Leverkusen',3,'short','d',0,'stub'],
+['Xherdan Shaqiri','Switzerland','🇨🇭','F','Bayern, Liverpool',3,'short','d',0,'stub'],
+['Yann Sommer','Switzerland','🇨🇭','P','Bayern, Inter',3,'short','d',0,'stub'],
+['Manuel Akanji','Switzerland','🇨🇭','D','Dortmund, Man. City',3,'short','k',0,'stub'],
+['Breel Embolo','Switzerland','🇨🇭','F','Basel, Monaco',3,'short','k',2,''],
+['Nemanja Vidic','Serbia','🇷🇸','D','Man. United, Inter',3,'buzz','d',0,'stub'],
+['Dusan Tadic','Serbia','🇷🇸','F','Southampton, Ajax',3,'short','d',0,'stub'],
+['Aleksandar Mitrovic','Serbia','🇷🇸','F','Newcastle, Fulham',3,'short','d',0,'stub'],
+['Dusan Vlahovic','Serbia','🇷🇸','F','Fiorentina, Juventus',3,'short','d',0,'stub'],
+['Sergej Milinkovic-Savic','Serbia','🇷🇸','M','Lazio, Al Hilal',3,'short','d',0,'stub'],
+['Branislav Ivanovic','Serbia','🇷🇸','D','Chelsea',3,'short','d',0,'stub'],
+['Nemanja Matic','Serbia','🇷🇸','M','Chelsea, Man. United',3,'buzz','d',0,'stub'],
+['Dejan Stankovic','Serbia','🇷🇸','M','Lazio, Inter',3,'short','d',0,''],
+['Sinisa Mihajlovic','Serbia','🇷🇸','D','Lazio, Inter',3,'short','d',0,'stub'],
+['Edin Dzeko','Bosnia','🇧🇦','F','Wolfsburg, Man. City, Roma',3,'buzz','d',0,'stub'],
+['Miralem Pjanic','Bosnia','🇧🇦','M','Roma, Juventus',3,'short','d',0,'stub'],
+['Jan Oblak','Slovenia','🇸🇮','P','Benfica, Atletico Madrid',3,'short','d',0,'stub'],
+['Samir Handanovic','Slovenia','🇸🇮','P','Inter, Udinese',3,'buzz','k',0,'stub'],
+['Goran Pandev','North Macedonia','🇲🇰','F','Lazio, Inter',3,'short','d',0,'stub'],
+['Hristo Stoichkov','Bulgaria','🇧🇬','F','Barcelona, CSKA Sofia',3,'short','d',0,'stub'],
+['Dimitar Berbatov','Bulgaria','🇧🇬','F','Tottenham, Man. United',3,'short','d',0,'stub'],
+['Theodoros Zagorakis','Greece','🇬🇷','M','Leicester, Bologna',3,'short','d',0,''],
+['Georgios Karagounis','Greece','🇬🇷','M','Inter, Panathinaikos',3,'short','d',0,'stub'],
+['Hakan Sukur','Turkey','🇹🇷','F','Galatasaray, Inter',3,'short','d',0,'stub'],
+['Arda Turan','Turkey','🇹🇷','M','Atletico, Barcelona',3,'short','d',0,'stub'],
+['Hakan Calhanoglu','Turkey','🇹🇷','M','Milan, Inter',3,'short','d',0,'stub'],
+['Burak Yilmaz','Turkey','🇹🇷','F','Besiktas, Lille',3,'short','d',0,'stub'],
+['Rustu Recber','Turkey','🇹🇷','P','Fenerbahce, Barcelona',3,'short','d',0,'stub'],
+['Emre Belozoglu','Turkey','🇹🇷','M','Inter, Newcastle',3,'short','d',0,'stub'],
+['Arda Guler','Turkey','🇹🇷','M','Fenerbahce, Real Madrid',3,'short','d',0,''],
+['Lev Yashin','Russia','🇷🇺','P','Dynamo Moscow',3,'short','d',0,''],
+['Andrey Arshavin','Russia','🇷🇺','M','Zenit, Arsenal',3,'short','l',0,'stub'],
+['Igor Akinfeev','Russia','🇷🇺','P','CSKA Moscow',3,'short','d',0,''],
+['Andriy Shevchenko','Ukraine','🇺🇦','F','Dynamo Kyiv, Milan, Chelsea',2,'short','d',0,''],
+['Oleh Blokhin','Ukraine','🇺🇦','F','Dynamo Kyiv',3,'short','d',0,'stub'],
+['Oleksandr Zinchenko','Ukraine','🇺🇦','D','Man. City, Arsenal',3,'short','d',0,'stub'],
+['Mykhailo Mudryk','Ukraine','🇺🇦','F','Shakhtar, Chelsea',3,'short','d',0,''],
+['Artem Dovbyk','Ukraine','🇺🇦','F','Girona, Roma',3,'short','d',0,'stub'],
+['Khvicha Kvaratskhelia','Georgia','🇬🇪','F','Napoli, PSG',3,'short','d',0,'stub'],
+['Gheorghe Popescu','Romania','🇷🇴','D','Tottenham, Barcelona, Galatasaray',3,'short','d',0,''],
+['Adrian Mutu','Romania','🇷🇴','F','Chelsea, Juventus, Fiorentina',3,'short','d',0,'stub'],
+['Dan Petrescu','Romania','🇷🇴','D','Chelsea, Steaua',3,'short','d',0,''],
+['Ilie Dumitrescu','Romania','🇷🇴','F','Steaua, Tottenham',3,'short','d',0,''],
+['Florin Raducioiu','Romania','🇷🇴','F','Milan, Espanyol',3,'short','d',0,''],
+['Miodrag Belodedici','Romania','🇷🇴','D','Steaua, Real Valladolid',3,'short','d',0,''],
+['Cristian Chivu','Romania','🇷🇴','D','Ajax, Roma, Inter',3,'short','d',0,'stub'],
+['Ianis Hagi','Romania','🇷🇴','M','Rangers, Alaves',3,'short','d',0,''],
+['Radu Dragusin','Romania','🇷🇴','D','Genoa, Tottenham',3,'short','d',0,''],
+['Helmuth Duckadam','Romania','🇷🇴','P','Steaua Bucuresti',3,'short','d',0,'stub'],
+['Dorinel Munteanu','Romania','🇷🇴','M','Koln, Steaua',3,'short','d',0,''],
+['Marius Lacatus','Romania','🇷🇴','F','Steaua, Foggia',3,'short','d',0,''],
+['Cosmin Contra','Romania','🇷🇴','D','Atletico Madrid, Milan',3,'short','d',0,''],
+['Ciprian Marica','Romania','🇷🇴','F','Stuttgart, Getafe',3,'short','d',0,''],
+['Mirel Radoi','Romania','🇷🇴','D','Steaua, Al Hilal',3,'short','d',0,'stub']
+];
+const PL=RAW.map(r=>({n:r[0],c:r[1],fl:r[2],p:r[3],cl:r[4],t:r[5],h:r[6],hc:r[7],s:r[8],b:r[9],x:r[10]||''}));
+const CHAPS=['Training Camp','Minor League','Cup','Derby','Play-off','Semi-final','Final','Europe','World Cup','Ballon d\'Or'];
+const RANKS=['Rookie','Amateur','Junior','Starter','Captain','Star','Legend','Ballon d\'Or'];
+const DAILY=[50,50,50,50,50,50,50];
+const AVS=['⚽','🧤','👟','🏆','🦁','🦅','🐺','🔥'];
+const TITLES=['Noob','Beginner','Amateur','Apprentice','Junior','Starter','Captain','Star','Pro','Expert','Master','Champion','Veteran','Elite','Legend','Mythic','Titan','Demigod','Immortal','Zeus'];
+const TEMO=['🐣','🌱','⚽','📘','👟','🎽','🛡️','⭐','💪','🎯','🧠','🏆','🎖️','💎','🔥','🐉','⚡','🌩️','👑','🔱'];
+const titleIdx=()=>Math.min(TITLES.length-1,Math.floor(Math.max(0,Math.min(S.unlocked-1,MAXLV))/25));
+const REGEN=2*60*1000, MAXH=5;
+
+/* ============ UTILITARE ============ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuf(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const yest=()=>{const d=new Date(Date.now()-864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+const IC={
+coin:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd21a" stroke="#0b2b14" stroke-width="2.5"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#c28a00" stroke-width="2.5"/></svg>',
+star:'<svg viewBox="0 0 24 24"><path d="M12 2l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 18.3 5.6 21.7 7 14.5 1.7 9.5l7.2-.9z" fill="#ffe21a" stroke="#0b2b14" stroke-width="2" stroke-linejoin="round"/></svg>',
+heart:'<svg viewBox="0 0 24 24"><path d="M12 21S3 14.5 3 8.5A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 9 2.5C21 14.5 12 21 12 21z" fill="#ff3b4e" stroke="#0b2b14" stroke-width="2.2" stroke-linejoin="round"/></svg>',
+xp:'<svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="#27e1ff" stroke="#0b2b14" stroke-width="2" stroke-linejoin="round"/></svg>',
+play:'<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>',
+back:'<svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+gift:'<svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" fill="currentColor"/><rect x="2" y="6" width="20" height="5" fill="currentColor"/><path d="M12 6v15M12 6C9 1 5 3 7 5.5 8 6.5 12 6 12 6zm0 0c3-5 7-3 5 -.5-1 1-5 .5-5 .5z" stroke="#0b2b14" stroke-width="2" fill="none"/></svg>',
+map:'<svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z" fill="currentColor" stroke="#0b2b14" stroke-width="1.5"/></svg>',
+cup:'<svg viewBox="0 0 24 24"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2c0 4 2 6 4 6M18 5h4c0 4-2 6-4 6M12 15v4M7 21h10" fill="currentColor" stroke="#0b2b14" stroke-width="2" stroke-linejoin="round"/></svg>',
+medal:'<svg viewBox="0 0 24 24"><path d="M7 2l5 8 5-8" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="12" cy="15" r="7" fill="currentColor" stroke="#0b2b14" stroke-width="2"/></svg>',
+gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="4 3"/><circle cx="12" cy="12" r="5" fill="currentColor"/></svg>',
+lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="3"/></svg>'
+};
+function icons(root=document){root.querySelectorAll('[data-i]').forEach(e=>{if(!e.innerHTML)e.innerHTML=IC[e.dataset.i]})}
+
+/* ============ SILUETA / FIGURA 2D ============ */
+const SKIN=['#f4cfa9','#d9a06d','#a8693f','#6b432a'];
+const HAIR={k:'#17121a',d:'#3a2416',b:'#6e4524',l:'#e0bb5c',r:'#b9561e',g:'#a7a7b5'};
+const SILH={k:'#0c0a26',d:'#110e32',b:'#1d1853',l:'#342e88',r:'#2b2572',g:'#463f98'};
+const JC=[['#e11d48','#fff'],['#2563eb','#fff'],['#16a34a','#ffe21a'],['#f59e0b','#111'],['#7c3aed','#fff'],['#0ea5e9','#fff'],['#ef4444','#111'],['#1f2937','#27e1ff']];
+function shade(hex,a){const n=parseInt(hex.slice(1),16);return`rgb(${Math.round((n>>16)*a)},${Math.round((n>>8&255)*a)},${Math.round((n&255)*a)})`}
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+/* trasaturi de silueta: latime/lungime fata, maxilar, urechi, gat, umeri, inclinare cap, volum par */
+const TR={
+ 'Lionel Messi':{fw:.93,fh:.93,jaw:'rd',hv:1,ear:.9},'Cristiano Ronaldo':{fw:1,fh:1.07,jaw:'sq',hv:1.12,rot:-3,neck:1.15},
+ 'Neymar':{fw:1,fh:1,jaw:'pt',hv:1.1},'Kylian Mbappe':{fw:.98,fh:1.04,jaw:'sq',hv:1,ear:1.2},
+ 'Erling Haaland':{fw:1.08,fh:1.08,jaw:'sq',hv:1.1,neck:1.3,sh:1.12},'Zlatan Ibrahimovic':{fw:1,fh:1.12,jaw:'pt',neck:1.25,sh:1.1,rot:3},
+ 'Ronaldinho':{fw:1.14,fh:1,jaw:'rd',ear:1.4,hv:1.1},'Ronaldo Nazario':{fw:1.12,fh:1,jaw:'rd',ear:1.2},
+ 'Pele':{fw:1.02,fh:.97,jaw:'rd'},'Diego Maradona':{fw:1.1,fh:.9,jaw:'rd',hv:1.15,neck:.8,sh:1.1},
+ 'Zinedine Zidane':{fw:1.05,fh:1.06,jaw:'sq',ear:1.3,neck:1.2},'David Beckham':{fw:.97,fh:1.05,jaw:'sq',hv:1.1},
+ 'Thierry Henry':{fw:.95,fh:1.1,jaw:'sq',neck:1.15},'Luka Modric':{fw:.88,fh:.95,jaw:'pt',neck:.85,sh:.92},
+ 'Mohamed Salah':{fw:1,fh:1,jaw:'rd',hv:1.08},'Kevin De Bruyne':{fw:1.08,fh:1,jaw:'rd',ear:1.3},
+ 'Robert Lewandowski':{fw:.98,fh:1.06,jaw:'sq'},'Sergio Ramos':{fw:1,fh:1.04,jaw:'sq',ear:1.1,neck:1.2},
+ 'Andres Iniesta':{fw:.9,fh:1,jaw:'pt',neck:.85,sh:.92},'Wayne Rooney':{fw:1.1,fh:.98,jaw:'sq'},
+ 'Gianluigi Buffon':{fw:1.04,fh:1.05,jaw:'sq',neck:1.2},'Manuel Neuer':{fw:.95,fh:1.06,jaw:'sq',sh:1.12},
+ 'Karim Benzema':{fw:1,fh:1.03,jaw:'rd',hv:1.05},'Gheorghe Hagi':{fw:1.02,fh:1,jaw:'rd',hv:1.05},
+ 'Carlos Valderrama':{fw:1,fh:.95,jaw:'rd',hv:1.2},'Ruud Gullit':{fw:1,fh:1.02,jaw:'rd'},
+ 'Virgil van Dijk':{fw:1.05,fh:1.1,jaw:'sq',neck:1.3,sh:1.15},'Paul Pogba':{fw:1.02,fh:1,jaw:'rd',hv:1.1},
+ "N'Golo Kante":{fw:1.04,fh:.95,jaw:'rd',ear:1.2},'Johan Cruyff':{fw:.92,fh:1.08,jaw:'pt',hv:1.1},
+ 'Andrea Pirlo':{fw:.95,fh:1.05,jaw:'pt',hv:1.1},'Roberto Baggio':{fw:.92,fh:1.02,jaw:'pt'},
+ 'Fernando Torres':{fw:.95,fh:1.05,jaw:'pt',hv:1.05},'Gareth Bale':{fw:1,fh:1.05,jaw:'sq',ear:1.35},
+ 'Eric Cantona':{fw:1.05,fh:1.05,jaw:'sq',hv:1.1,neck:1.2}
+};
+/* trasaturi suplimentare per jucator: coafura/barba + proportii (completeaza TR) */
+const OVR={
+'Lionel Messi':{h:'sweep',b:'full'},'Cristiano Ronaldo':{h:'pomp',b:'stub'},'Neymar':{h:'fadepuff',b:'stub'},'Kylian Mbappe':{h:'crop'},
+'Erling Haaland':{h:'bun'},'Zlatan Ibrahimovic':{h:'bun',b:'goat'},'Ronaldinho':{h:'longwide',x:'band'},'Ronaldo Nazario':{h:'bald'},
+'Diego Maradona':{h:'curly'},'Zinedine Zidane':{h:'bald',b:'stub'},'David Beckham':{h:'quiff',b:'stub'},'Luka Modric':{h:'sidepart'},
+'Andres Iniesta':{h:'recede',sx:.92,sh:.9},'Wayne Rooney':{h:'recede'},'Harry Kane':{h:'recede',b:'stub'},'Son Heung-min':{h:'quiff'},
+'Paolo Maldini':{h:'slick',sy:1.08},'Gianluigi Buffon':{h:'short',b:'stub'},'Gheorghe Hagi':{h:'slick',b:'stub'},
+'Luis Suarez':{h:'slick',b:'stub',ear:1.35},'Didier Drogba':{h:'buzz',sx:1.05,jw:.8,b:'stub'},"Samuel Eto'o":{h:'buzz',jw:.5},
+'Andrea Pirlo':{h:'longwide',b:'long'},'Alessandro Del Piero':{h:'sidepart',jw:.5},'Roberto Baggio':{h:'ponytail',b:'goat'},
+'Johan Cruyff':{h:'longwide'},'Marco van Basten':{h:'flat'},'Franz Beckenbauer':{h:'sidepart'},'George Best':{h:'longwide'},
+'Gareth Bale':{h:'bun',b:'stub'},'Paul Pogba':{h:'twists',b:'stub'},'Virgil van Dijk':{h:'short',b:'full'},'Marcelo':{h:'curly',hv:.8,b:'full'},
+'Dani Alves':{h:'flat',b:'full'},'Carles Puyol':{h:'longwide',b:'full'},'Fernando Torres':{h:'longwide',x:'band'},
+'John Terry':{h:'buzz',jw:.85,sh:1.1},'Thomas Muller':{h:'sweep',sx:.92,sy:1.08,jw:.5},'Toni Kroos':{h:'sidepart'},'Mesut Ozil':{h:'short',ear:1.35,jw:.5,b:'stub'},
+'Bastian Schweinsteiger':{h:'slick'},'Arjen Robben':{h:'buzz',sy:1.08,jw:.5},'Wesley Sneijder':{h:'buzz',ear:1.25},
+'Edinson Cavani':{h:'slick',b:'full'},'Radamel Falcao':{h:'ponytail',b:'full'},'Carlos Valderrama':{h:'afro',hv:1.16},
+'Roberto Carlos':{h:'buzz',sx:1.04,sy:.96,jw:.7,nk:1.4,sh:1.12},'Rivaldo':{h:'bald',ear:1.3},'Gabriel Batistuta':{h:'longwide',b:'stub'},
+'Angel Di Maria':{h:'slick',b:'stub'},'Paulo Dybala':{h:'short',jw:.45,b:'goat'},'Lautaro Martinez':{h:'sweep',b:'stub'},
+'Achraf Hakimi':{h:'fadepuff',b:'stub'},'Lamine Yamal':{h:'twists'},'Pedri':{h:'slick'},'Victor Osimhen':{h:'bald',x:'band'},'Yaya Toure':{h:'buzz',sx:1.06,jw:.8,sh:1.12,b:'stub'},
+'Kaka':{sx:.94,jw:.45},'Eden Hazard':{sy:.96},'Frank Lampard':{sx:1.04},'Casemiro':{},
+'Luis Figo':{h:'sidepart',sx:.94,jw:.55},'Raul':{h:'short',sx:.95,jw:.5},'Eusebio':{h:'buzz',sx:1.02,jw:.6},'Gerd Muller':{h:'short',sx:1.06,sy:.95,jw:.8},
+'Edwin van der Sar':{h:'buzz',sy:1.08,jw:.55},'Bobby Charlton':{h:'recede',sx:1.02,jw:.6},'Oliver Kahn':{h:'slick',sx:1.04,jw:.85,b:'stub',nk:1.3},
+'Lothar Matthaus':{h:'recede',sx:1.04,jw:.7},'Zico':{h:'short',sx:.96,jw:.5,b:'stub'},'Patrick Vieira':{h:'buzz',sy:1.1,jw:.6,nk:1.2},
+'Ryan Giggs':{h:'sidepart',sx:.94,jw:.5},'Paul Scholes':{h:'buzz',sx:1.0,jw:.55},'Romelu Lukaku':{h:'crop',sx:1.06,jw:.8,sh:1.12,b:'stub'},
+'Gerard Pique':{h:'short',sy:1.08,jw:.65,b:'stub'},'Peter Schmeichel':{h:'short',sx:1.06,jw:.8,sh:1.12},'Sergio Busquets':{h:'sidepart',sx:.94,sy:1.06,jw:.5,b:'stub'}
+};
+Object.entries(OVR).forEach(([n,o])=>{const p=PL.find(x=>x.n===n);if(!p)return;if(o.h!==undefined)p.h=o.h;if(o.b!==undefined)p.b=o.b;if(o.x!==undefined)p.x=o.x;
+  const t={};if(o.sx!=null)t.fw=o.sx;if(o.sy!=null)t.fh=o.sy;if(o.jw!=null)t.jaw=o.jw<.5?'pt':o.jw>.7?'sq':'rd';if(o.ear!=null)t.ear=o.ear;if(o.nk!=null)t.neck=o.nk;if(o.sh!=null)t.sh=o.sh;if(o.hv!=null)t.hv=o.hv;
+  TR[n]=Object.assign({},t,TR[n]||{})});
+function traits(p){if(p._t)return p._t;const h=hash(p.n),pk=(a,k)=>a[(h>>>k)%a.length];
+  const t={fw:pk([.9,.96,1,1.06,1.12],0),fh:pk([.93,1,1.07],3),jaw:pk(['rd','sq','pt'],6),ear:pk([.8,1,1.3],9),neck:pk([.85,1,1.2],12),sh:pk([.93,1,1.1],15),rot:pk([-4,-2,0,2,4],18),hv:pk([.96,1,1.07],21)};
+  return p._t=Object.assign(t,TR[p.n]||{})}
+const JAW={
+ rd:'M54 96C54 52 146 52 146 96C146 132 126 164 100 164C74 164 54 132 54 96Z',
+ sq:'M54 96C54 52 146 52 146 96L145 126C143 150 134 164 118 164L82 164C66 164 57 150 55 126Z',
+ pt:'M54 96C54 52 146 52 146 96C146 126 128 150 100 174C72 150 54 126 54 96Z'};
+/* ============ PERSONAJ INTREG ============ */
+let FIGN=0;
+/* tricou, accent, sort, ciorapi, model */
+const KITS={
+ 'Argentina':['#75c8ff','#ffffff','#111111','#111111','vs'],'Portugal':['#c8102e','#046a38','#046a38','#c8102e',''],
+ 'Brazil':['#ffdf00','#009739','#1d4db5','#ffffff',''],'France':['#1b3a8c','#ffffff','#ffffff','#c8102e',''],
+ 'Norway':['#c8102e','#ffffff','#1b3a8c','#c8102e',''],'Sweden':['#ffd200','#1b5dbb','#1b5dbb','#ffd200',''],
+ 'England':['#ffffff','#1b2a6b','#1b2a6b','#ffffff',''],'Croatia':['#e0222f','#ffffff','#ffffff','#ffffff','chk'],
+ 'Egypt':['#c8102e','#111111','#ffffff','#111111',''],'Belgium':['#c8102e','#ffd200','#c8102e','#c8102e',''],
+ 'Poland':['#ffffff','#c8102e','#c8102e','#ffffff',''],'Spain':['#c8102e','#ffc400','#1b2a6b','#1b2a6b',''],
+ 'Italy':['#1b6fd6','#ffffff','#ffffff','#1b6fd6',''],'Germany':['#ffffff','#111111','#111111','#ffffff',''],
+ 'South Korea':['#c8102e','#1b2a6b','#1b2a6b','#c8102e',''],'Uruguay':['#75c8ff','#111111','#111111','#111111',''],
+ 'Ivory Coast':['#ff8200','#ffffff','#ffffff','#ff8200',''],'Cameroon':['#0a8a3f','#c8102e','#c8102e','#ffd200',''],
+ 'Netherlands':['#ff6a00','#ffffff','#ffffff','#ff6a00',''],'Northern Ireland':['#1a8a3a','#ffffff','#ffffff','#1a8a3a',''],
+ 'Wales':['#c8102e','#ffffff','#ffffff','#c8102e',''],'Senegal':['#ffffff','#0a8a3f','#0a8a3f','#ffffff',''],
+ 'Colombia':['#ffd200','#1b3a8c','#1b3a8c','#c8102e',''],'Liberia':['#c8102e','#1b3a8c','#ffffff','#c8102e',''],
+ 'Romania':['#ffd200','#1b3a8c','#1b3a8c','#c8102e',''],'Denmark':['#c8102e','#ffffff','#ffffff','#c8102e',''],
+ 'Mexico':['#0a7a3a','#ffffff','#ffffff','#c8102e',''], 'USA':['#ffffff','#1b2a6b','#1b2a6b','#c8102e',''], 'Canada':['#c8102e','#ffffff','#c8102e','#c8102e',''], 'Japan':['#1b3a8c','#ffffff','#1b3a8c','#1b3a8c',''], 'Australia':['#ffd200','#0a7a3a','#0a7a3a','#ffd200',''], 'Iran':['#ffffff','#c8102e','#ffffff','#c8102e',''], 'Morocco':['#c8102e','#0a7a3a','#c8102e','#c8102e',''], 'Algeria':['#ffffff','#0a7a3a','#ffffff','#0a7a3a',''], 'Nigeria':['#1a9a3a','#ffffff','#1a9a3a','#ffffff','vs'], 'Ghana':['#ffffff','#111111','#ffffff','#c8102e',''], 'Mali':['#0a7a3a','#ffd200','#ffd200','#c8102e',''], 'Togo':['#ffd200','#0a7a3a','#0a7a3a','#ffd200',''], 'Gabon':['#ffd200','#0a7a3a','#1b3a8c','#ffd200',''], 'Guinea':['#c8102e','#ffd200','#0a7a3a','#c8102e',''], 'South Africa':['#ffd200','#0a7a3a','#0a7a3a','#ffd200',''], 'Chile':['#c8102e','#ffffff','#1b3a8c','#c8102e',''], 'Peru':['#ffffff','#c8102e','#ffffff','#c8102e',''], 'Paraguay':['#c8102e','#ffffff','#1b3a8c','#c8102e','vs'], 'Ecuador':['#ffd200','#1b3a8c','#1b3a8c','#c8102e',''], 'Czechia':['#c8102e','#ffffff','#ffffff','#c8102e',''], 'Slovakia':['#1b5dbb','#ffffff','#1b5dbb','#c8102e',''], 'Hungary':['#c8102e','#ffffff','#ffffff','#c8102e',''], 'Austria':['#c8102e','#ffffff','#ffffff','#c8102e',''], 'Switzerland':['#c8102e','#ffffff','#c8102e','#c8102e',''], 'Serbia':['#c8102e','#1b3a8c','#1b3a8c','#c8102e',''], 'Bosnia':['#1b5dbb','#ffd200','#1b5dbb','#ffffff',''], 'Slovenia':['#ffffff','#1b5dbb','#1b5dbb','#ffffff',''], 'North Macedonia':['#c8102e','#ffd200','#c8102e','#c8102e',''], 'Bulgaria':['#ffffff','#0a7a3a','#0a7a3a','#c8102e',''], 'Greece':['#1b5dbb','#ffffff','#ffffff','#1b5dbb',''], 'Turkey':['#c8102e','#ffffff','#ffffff','#c8102e',''], 'Russia':['#c8102e','#ffffff','#ffffff','#c8102e',''], 'Ukraine':['#ffd200','#1b5dbb','#1b5dbb','#ffd200',''], 'Georgia':['#ffffff','#c8102e','#ffffff','#c8102e',''], 'Finland':['#ffffff','#1b5dbb','#1b5dbb','#ffffff',''], 'Iceland':['#1b5dbb','#ffffff','#ffffff','#1b5dbb',''], 'Scotland':['#1b2a6b','#ffffff','#ffffff','#1b2a6b',''], 'Ireland':['#0a7a3a','#ffffff','#ffffff','#0a7a3a','']};
+function bodySVG(p,backH,neck,headF,ji){
+  const id='k'+(++FIGN),gk=p.p==='P',skin=SKIN[p.s];
+  let [j1,j2,sh2,so,pat]=KITS[p.c]||[JC[ji%8][0],JC[ji%8][1],'#1f2937','#1f2937',''];
+  if(gk){const g=['#2fd36a','#ff7a00','#8a5cff','#ff3d9a'][hash(p.n)%4];j1=g;j2='#ffffff';sh2='#111111';so=g;pat=''}
+  const boot=['#111111','#e11d48','#27e1ff','#ffe21a','#ffffff'][hash(p.n+'b')%5];
+  const TORSO='M60 148L86 144L100 156L114 144L140 148C152 154 154 168 154 196L150 254L50 254L46 196C46 168 48 154 60 148Z';
+  let pt='';
+  if(pat==='vs')pt=[0,1,2,3,4,5].map(i=>`<rect x="${46+i*18}" y="140" width="18" height="120" fill="${i%2?j2:j1}"/>`).join('');
+  if(pat==='chk')pt=[0,1,2,3,4,5].map(r=>[0,1,2,3,4,5].map(c=>`<rect x="${46+c*18}" y="${142+r*20}" width="18" height="20" fill="${(r+c)%2?j2:j1}"/>`).join('')).join('');
+  const arm=(cls,m)=>{const X=x=>m?200-x:x,fore=gk?j1:skin,hand=gk?'#ff7a00':skin;
+    return `<g class="${cls}"><rect x="${Math.min(X(32),X(52))}" y="200" width="20" height="50" rx="9" fill="${fore}"/><circle cx="${X(42)}" cy="256" r="10.5" fill="${hand}"/>`+
+      `<path d="M${X(46)} 152C${X(34)} 158 ${X(28)} 182 ${X(30)} 206L${X(54)} 206L${X(56)} 152Z" fill="${j1}"/><rect x="${Math.min(X(30),X(54))}" y="198" width="24" height="8" fill="${j2}"/></g>`};
+  const HT='translate(20 2) scale(.8)';
+  return `<svg viewBox="0 0 200 266" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><clipPath id="${id}"><path d="${TORSO}"/></clipPath></defs>`+
+   `<g transform="${HT}">${backH}</g>`+
+   `<g clip-path="url(#${id})"><rect x="40" y="140" width="120" height="120" fill="${j1}"/>${pt}</g><circle cx="126" cy="174" r="6" fill="${j2}" opacity=".9"/>`+
+   arm('armL',false)+arm('armR',true)+
+   `<g transform="${HT}">${neck}</g><path d="M86 144L100 160L114 144L108 141L100 152L92 141Z" fill="${j2}"/>`+
+   `<g transform="${HT}">${headF}</g></svg>`;
+}
+const figFull=p=>fig(p,false,hash(p.n)%8,true);
+
+function fig(p,sil,ji,full){
+  const SIL='#0c0a26',t=traits(p);
+  const sk=sil?SIL:SKIN[p.s], hc=sil?SILH[p.hc]:HAIR[p.hc], sh=sil?SIL:shade(SKIN[p.s],.8);
+  const jc=JC[ji%JC.length], j1=sil?SIL:jc[0], j2=sil?SIL:jc[1];
+  let back='',front='',beard='',feat='',extra='';
+  const H=p.h;
+  switch(H){
+    case 'long': back=`<path d="M46 92C34 36 166 36 154 92L162 206C140 198 130 176 128 150L72 150C70 176 60 198 38 206Z" fill="${hc}"/>`;
+      front=`<path d="M52 100C44 48 150 40 148 100C146 80 132 70 100 68C68 70 54 80 52 100Z" fill="${hc}"/>`;break;
+    case 'afro': back=`<ellipse cx="100" cy="78" rx="72" ry="64" fill="${hc}"/>`;
+      front=`<path d="M58 96C62 68 138 68 142 96C130 82 70 82 58 96Z" fill="${hc}"/>`;break;
+    case 'curly': back=[[56,78,17],[74,58,19],[100,50,20],[126,58,19],[144,78,17],[100,70,28]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="${hc}"/>`).join('');
+      front=[[64,86,11],[82,76,12],[100,72,12],[118,76,12],[136,86,11]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="${hc}"/>`).join('');break;
+    case 'dreads': back=[44,53,62,138,147,156].map((x,i)=>`<rect x="${x-4}" y="${70+(i%3)*4}" width="9" height="${96-(i%3)*8}" rx="4.5" fill="${hc}" transform="rotate(${x<100?(i-1)*3:(i-4)*3} ${x} 80)"/>`).join('');
+      front=`<path d="M52 100C44 46 156 46 148 100C146 80 132 68 100 68C68 68 54 80 52 100Z" fill="${hc}"/>`;break;
+    case 'bun': front=`<path d="M53 98C46 52 154 52 147 98C145 84 138 76 100 76C62 76 55 84 53 98Z" fill="${hc}"/><circle cx="100" cy="40" r="16" fill="${hc}"/><rect x="92" y="52" width="16" height="10" fill="${hc}"/>`;break;
+    case 'ponytail': back=`<path d="M136 78C178 84 184 150 158 192C162 150 152 122 134 104Z" fill="${hc}"/>`;
+      front=`<path d="M52 100C44 48 150 42 148 100C146 80 132 70 100 68C68 70 54 80 52 100Z" fill="${hc}"/>`;break;
+    case 'spiky': front=`<path d="M52 100C46 72 52 52 62 58L68 30L82 52L90 20L104 50L120 24L126 54L142 36L142 62C150 72 150 86 148 100C146 82 138 74 100 74C62 74 54 82 52 100Z" fill="${hc}"/>`;break;
+    case 'quiff': front=`<path d="M50 100C38 50 88 18 130 26C156 32 162 70 150 100C148 82 138 74 100 76C62 74 52 84 50 100Z" fill="${hc}"/>`;break;
+    case 'slick': front=`<path d="M52 100C44 46 152 40 148 100C146 80 132 69 100 67C68 69 54 80 52 100Z" fill="${hc}"/>`;break;
+    case 'sidepart': front=`<path d="M52 100C42 46 140 34 150 96C148 80 130 72 112 70C100 84 70 84 56 86C54 90 52 94 52 100Z" fill="${hc}"/>`;break;
+    case 'crop': front=`<path d="M53 98C47 52 153 52 147 98C145 84 138 76 100 76C62 76 55 84 53 98Z" fill="${hc}"/>`;break;
+    case 'short': front=`<path d="M53 98C46 46 154 46 147 98C145 82 138 74 100 74C62 74 55 82 53 98Z" fill="${hc}"/>`;break;
+    case 'buzz': front=`<path d="M55 94C52 62 148 62 145 94C142 80 128 72 100 72C72 72 58 80 55 94Z" fill="${hc}"/>`;break;
+    case 'longwide': back=`<path d="M44 92C26 34 174 34 156 92L174 200C150 194 136 174 130 150L70 150C64 174 50 194 26 200Z" fill="${hc}"/>`;
+      front=`<path d="M52 100C42 44 152 38 148 100C146 80 132 70 100 66C68 70 54 80 52 100Z" fill="${hc}"/>`;break;
+    case 'twists': front=`<path d="M54 94C50 62 150 62 146 94C142 80 128 72 100 72C72 72 58 80 54 94Z" fill="${hc}"/>`+[[62,66],[76,56],[92,50],[108,50],[124,56],[138,66]].map(c=>`<rect x="${c[0]-5}" y="${c[1]-16}" width="10" height="26" rx="5" fill="${hc}"/>`).join('');break;
+    case 'fadepuff': front=`<path d="M55 94C52 62 148 62 145 94C142 80 128 72 100 72C72 72 58 80 55 94Z" fill="${hc}"/><path d="M60 80C52 38 70 20 100 20C130 20 148 38 140 80C134 66 120 60 100 60C80 60 66 66 60 80Z" fill="${hc}"/>`;break;
+    case 'pomp': front=`<path d="M50 100C36 60 58 8 114 10C152 14 164 56 150 100C148 80 136 70 100 70C64 70 52 82 50 100Z" fill="${hc}"/>`;break;
+    case 'sweep': front=`<path d="M50 100C38 54 74 34 122 38C154 42 160 70 150 98C146 82 136 72 108 72C90 80 66 80 54 90Z" fill="${hc}"/><path d="M70 50C56 44 46 54 50 66C54 60 62 54 70 50Z" fill="${hc}"/>`;break;
+    case 'recede': front=`<path d="M52 100C44 48 156 48 148 100C146 88 138 80 126 80C118 70 108 78 100 82C92 78 82 70 74 80C62 80 54 88 52 100Z" fill="${hc}"/>`;break;
+    case 'flat': front=`<path d="M54 98C48 38 56 28 100 28C144 28 152 38 146 98C144 80 136 74 100 74C64 74 56 80 54 98Z" fill="${hc}"/>`;break;
+    default: break;
+  }
+  if(p.b==='stub') beard=`<path d="M55 100C56 135 76 164 100 164C124 164 144 135 145 100C140 118 128 128 100 128C72 128 60 118 55 100Z" fill="${hc}" opacity="${sil?.9:.38}"/>`;
+  if(p.b==='full') beard=`<path d="M52 98C50 142 74 178 100 178C126 178 150 142 148 98C144 112 136 120 126 128C116 122 84 122 74 128C64 120 56 112 52 98Z" fill="${hc}"/>`;
+  if(p.b==='long') beard=`<path d="M52 98C44 152 70 200 100 206C130 200 156 152 148 98C144 112 136 120 126 128C116 122 84 122 74 128C64 120 56 112 52 98Z" fill="${hc}"/>`;
+  if(p.b==='goat') beard=`<path d="M88 140C92 134 108 134 112 140C114 162 106 176 100 176C94 176 86 162 88 140Z" fill="${hc}"/><path d="M78 128C92 122 108 122 122 128C110 133 90 133 78 128Z" fill="${hc}"/>`;
+  if(p.x==='band') extra=`<path d="M52 88C70 78 130 78 148 88L148 98C130 88 70 88 52 98Z" fill="${sil?SILH.g:'#27e1ff'}"/>`;
+  if(sil){const ST='stroke="#6a62dc" stroke-width="2.4" stroke-linejoin="round"';
+    front=front.split('fill="'+hc+'"').join('fill="'+hc+'" '+ST);
+    if(p.b==='stub')beard=beard.replace(/fill="[^"]*"/,'fill="#1d1760"').replace(/opacity="[^"]*"/,'opacity="1"');
+    else if(beard)beard=beard.split('fill="'+hc+'"').join('fill="#1d1760" '+ST)}
+  if(!sil){
+    const lip=(p.b==='full'||p.b==='long')?'#e8b78f':'#8a2f2f';
+    feat=`<ellipse cx="80" cy="106" rx="7.5" ry="5.5" fill="#fff"/><ellipse cx="120" cy="106" rx="7.5" ry="5.5" fill="#fff"/><circle cx="81" cy="106" r="3.4" fill="#1a1020"/><circle cx="119" cy="106" r="3.4" fill="#1a1020"/>`+
+     `<path d="M70 95L91 97M130 95L109 97" stroke="${HAIR[p.hc]}" stroke-width="4" stroke-linecap="round"/>`+
+     `<path d="M100 108L95 126L105 126" fill="none" stroke="${sh}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`+
+     `<path d="M86 142Q100 154 114 142" fill="none" stroke="${lip}" stroke-width="4" stroke-linecap="round"/>`;
+  }
+  const nw=16*t.neck;
+  const neck=`<path d="M${100-nw} 138L${100-nw} 198L${100+nw} 198L${100+nw} 138Z" fill="${sk}"/>`+(sil?'':`<path d="M${100-nw} 160C95 174 105 174 ${100+nw} 160L${100+nw} 198L${100-nw} 198Z" fill="${sh}"/>`);
+  const shirt=`<g transform="translate(100 0) scale(${t.sh} 1) translate(-100 0)"><path d="M14 244C16 208 60 194 84 192L100 216L116 192C140 194 184 208 186 244Z" fill="${j1}"/>`+(sil?'':`<path d="M84 192L100 216L116 192L110 190L100 204L90 190Z" fill="${j2}"/>`)+`</g>`;
+  const ears=`<ellipse cx="53" cy="108" rx="${7*t.ear}" ry="${13*t.ear}" fill="${sk}"/><ellipse cx="147" cy="108" rx="${7*t.ear}" ry="${13*t.ear}" fill="${sk}"/>`;
+  const face=`<path d="${JAW[t.jaw]}" fill="${sk}"/>`+(sil?'':`<path d="M124 72C142 82 148 110 134 138C130 148 120 158 108 163C132 150 146 120 140 90Z" fill="${sh}" opacity=".55"/>`);
+  const T=`translate(100 140) rotate(${t.rot}) scale(${t.fw} ${t.fh}) translate(-100 -140)`;
+  const HV=`translate(100 110) scale(${t.hv}) translate(-100 -110)`;
+  const backH=`<g transform="${T}"><g transform="${HV}">${back}</g></g>`,headF=`<g transform="${T}">${ears}${face}<g transform="${HV}">${front}</g>${beard}${feat}${extra}</g>`;
+  if(full)return bodySVG(p,backH,neck,headF,ji);
+  return `<svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${backH}${neck}${shirt}${headF}</svg>`;
+}
+const HN={k:'black',d:'dark brown',b:'brown',l:'blond',r:'red',g:'grey'};
+const HS={bald:'bald',buzz:'buzz cut',crop:'short crop',short:'short',slick:'slicked back',quiff:'quiff',sidepart:'side-parted',long:'long',curly:'curly',afro:'afro',bun:'bun',ponytail:'ponytail',dreads:'dreadlocks',spiky:'spiky',mohawk:'mohawk',longwide:'shoulder-length',twists:'twists',fadepuff:'fade with puff',pomp:'pompadour',sweep:'swept',recede:'receding',flat:'flat top'};
+function look(p){const hair=p.h==='bald'?'bald':`${HS[p.h]||''} ${HN[p.hc]} hair`.replace(/\s+/g,' ');const b=p.b==='long'?', long beard':p.b==='full'?', full beard':p.b==='goat'?', goatee':p.b==='stub'?', stubble':'';return hair+b+(p.x==='band'?', headband':'')}
+
+/* ============ STARE & SALVARE ============ */
+const KEY='silueta_v1'; let mem=null;
+function defState(){return{v:1,name:'',av:0,coins:100,xp:0,unlocked:1,stars:{},hearts:MAXH,hAt:Date.now(),streak:0,best:0,
+  seed:(Math.random()*1e9)|0,daily:{last:'',day:0,run:0},ach:{},earned:60,
+  stat:{ok:0,wrong:0,hints:0,noHint:0,perfect:0,fast:0},set:{sfx:true,mus:true,vib:true,fx:true,vol:.8,mv:.7,relax:false,lb:true},adN:0,adDue:false}}
+let S=(function(){let r=null;try{r=localStorage.getItem(KEY)}catch(e){} if(r){try{const o=JSON.parse(r);if(o&&o.v===1)return Object.assign(defState(),o,{stat:Object.assign(defState().stat,o.stat),set:Object.assign(defState().set,o.set),daily:Object.assign(defState().daily,o.daily)})}catch(e){}} return mem||defState()})();
+function save(){mem=S;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const BASEN=100,MAXLV=500;
+let ORDER=[]; function buildOrder(){const r=rng(S.seed),t={1:[],2:[],3:[]};PL.forEach((p,i)=>{if(i<BASEN)t[p.t].push(i)});[1,2,3].forEach(k=>shuf(t[k],r));ORDER=[...t[1],...t[2],...t[3]];
+  const u={2:[],3:[]};PL.forEach((p,i)=>{if(i>=BASEN)u[p.t].push(i)});[2,3].forEach(k=>shuf(u[k],r));ORDER=[...ORDER,...u[2],...u[3]]}
+buildOrder();
+const doneCount=()=>Object.keys(S.stars).length;
+const totalStars=()=>Object.values(S.stars).reduce((a,b)=>a+b,0);
+const points=()=>totalStars()*10+doneCount()*5;
+const rankIdx=()=>Math.min(RANKS.length-1,Math.floor(Math.sqrt(S.xp/25)));
+
+/* ============ SUNET ============ */
+let AC=null,master,sfxB,musB,bassB,nbuf,musTimer=null,mStep=0,mNext=0;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.8;master.connect(AC.destination);sfxB=AC.createGain();musB=AC.createGain();sfxB.connect(master);musB.connect(master);bassB=AC.createBiquadFilter();bassB.type='lowpass';bassB.frequency.value=520;bassB.connect(musB);nbuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const nd=nbuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;setAudio()}catch(e){AC=null}}
+  if(AC&&AC.state==='suspended')AC.resume();return AC}
+function setAudio(){if(!AC)return;master.gain.value=S.set.vol??.8;sfxB.gain.value=S.set.sfx?1:0;musB.gain.value=S.set.mus?(S.set.mv??.7):0}
+function tone(f,at,d,type,g,to,bus){const a=ac();if(!a)return;const o=a.createOscillator(),v=a.createGain(),t=a.currentTime+at;o.type=type||'square';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
+  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g||.1,t+.01);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v);v.connect(bus||sfxB);o.start(t);o.stop(t+d+.05)}
+const SFX={
+  tap(){tone(520,0,.06,'square',.07)},
+  ok(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.075,.14,'square',.1))},
+  bad(){tone(200,0,.3,'sawtooth',.12,80)},
+  coin(){tone(988,0,.06,'square',.07);tone(1319,.06,.15,'square',.07)},
+  star(i){tone(560+i*170,0,.25,'triangle',.16)},
+  win(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.11,.2,'square',.1))},
+  tick(){tone(900,0,.04,'square',.05)},
+  hint(){tone(700,0,.1,'triangle',.12,1100)},
+  whoosh(){tone(300,0,.25,'sawtooth',.04,1200)}
+};
+function sfx(n,a){if(S.set.sfx)try{SFX[n](a)}catch(e){}}
+/* Muzica: 118 BPM, 16 masuri (A: Am-F-C-G, B: F-G-Am-Em) cu tobe, bas, pad, arpegiu si melodie */
+function toneT(f,t,d,type,g,bus,att,to){const o=AC.createOscillator(),v=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);const A=att||.01;
+  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+A);v.gain.exponentialRampToValueAtTime(.0001,t+Math.max(d,A+.02));o.connect(v);v.connect(bus||sfxB);o.start(t);o.stop(t+d+.05)}
+function noiseT(t,d,g,hp,bus){const n=AC.createBufferSource();n.buffer=nbuf;const f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const v=AC.createGain();v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);n.connect(f);f.connect(v);v.connect(bus);n.start(t,Math.random()*.5);n.stop(t+d+.02)}
+function kickT(t,g){const o=AC.createOscillator(),v=AC.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(v);v.connect(musB);o.start(t);o.stop(t+.25)}
+const BPM=118,SP=60/BPM/4,mtof=m=>440*Math.pow(2,(m-69)/12);
+const PA=[[45,[57,60,64]],[41,[53,57,60]],[48,[55,60,64]],[43,[55,59,62]]];
+const PB=[[41,[53,57,60]],[43,[55,59,62]],[45,[57,60,64]],[40,[55,59,64]]];
+const LEAD=(()=>{const r=rng(2026),out=[];let last=69;for(let b=0;b<16;b++){const ch=(b<8?PA:PB)[b%4][1],pool=[...ch.map(n=>n+12),...ch.map(n=>n+24)],bar=new Array(16).fill(0),rh=b%4===3?[0,2,4,8,10,12,14]:[0,3,6,8,11,14];
+  rh.forEach(st=>{if(r()<.8){const near=pool.filter(n=>Math.abs(n-last)<=7);const n=near[Math.floor(r()*near.length)]||pool[0];bar[st]=n;last=n}});out.push(bar)}return out})();
+function musicStep(t){const bar=Math.floor(mStep/16)%16,st=mStep%16,B=bar>=8,pr=(B?PB:PA)[bar%4],root=pr[0],ch=pr[1];
+  if(st%4===0)kickT(t,.85);if(B&&st===10)kickT(t,.45);
+  if(st===4||st===12){noiseT(t,.14,.5,1800,musB);toneT(190,t,.1,'triangle',.22,musB,.005,110)}
+  if(bar%8===7&&st>=12)noiseT(t,.06,.28,2500,musB);
+  if(st%2===0)noiseT(t,.035,.2,7500,musB);else if(B)noiseT(t,.025,.09,8500,musB);
+  if(st===14)noiseT(t,.16,.16,6500,musB);
+  if([0,3,6,8,11,14].includes(st)){const n=root+((st===6||st===14)?12:0);toneT(mtof(n),t,SP*1.8,'sawtooth',.16,bassB,.005);toneT(mtof(n-12),t,SP*1.8,'sine',.28,musB,.005)}
+  if(st===0)ch.forEach(n=>{toneT(mtof(n),t,SP*16,'triangle',.05,musB,.5);toneT(mtof(n)*1.004,t,SP*16,'sine',.04,musB,.6)});
+  const sp=B?1:2;if(st%sp===0){const i=(st/sp)%4;toneT(mtof(ch[[0,1,2,1][i]]+12),t,SP*sp*1.4,'square',.03,musB,.005)}
+  const ln=((bar%8>=4)||B)&&LEAD[bar][st];if(ln){toneT(mtof(ln),t,SP*2.4,'triangle',.12,musB,.01);toneT(mtof(ln)*1.006,t,SP*2.4,'square',.025,musB,.01)}}
+function startMusic(){if(musTimer||!ac())return;mNext=AC.currentTime+.08;musTimer=setInterval(()=>{if(!AC||document.hidden||!S.set.mus){if(AC)mNext=AC.currentTime+.05;return}if(mNext<AC.currentTime-.5)mNext=AC.currentTime+.05;while(mNext<AC.currentTime+.15){musicStep(mNext);mNext+=SP;mStep++}},40)}
+document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
+function vib(ms){if(!S.set.vib)return;const d=Math.max(25,Array.isArray(ms)?ms.reduce((a,b)=>a+b,0):ms);
+  try{const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()){const H=C.Plugins&&C.Plugins.Haptics;if(H&&H.vibrate){H.vibrate({duration:d});return}if(C.nativePromise){C.nativePromise('Haptics','vibrate',{duration:d}).catch(()=>{});return}}}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+
+/* ============ EFECTE ============ */
+const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],fxOn=false;
+function fit(){const r=$('#app').getBoundingClientRect();cv.width=r.width*devicePixelRatio;cv.height=r.height*devicePixelRatio}
+addEventListener('resize',fit);fit();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const noFx=()=>reduce||S.set.fx===false;
+function confetti(n=90,x=.5,y=.4){if(S.set.fx===false)return;if(reduce)n=Math.min(n,15);const W=cv.width,H=cv.height,cols=['#ffe21a','#27e1ff','#ff3d9a','#6dff4a','#ffffff','#46d36e'];
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=(4+Math.random()*10)*devicePixelRatio;parts.push({x:x*W,y:y*H,vx:Math.cos(a)*s,vy:Math.sin(a)*s-6*devicePixelRatio,w:(6+Math.random()*8)*devicePixelRatio,h:(4+Math.random()*6)*devicePixelRatio,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%cols.length],l:90+Math.random()*50})}
+  if(!fxOn){fxOn=true;requestAnimationFrame(loop)}}
+function loop(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.l>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.35*devicePixelRatio;p.vx*=.985;p.r+=p.vr;p.l--;cx.save();cx.globalAlpha=Math.min(1,p.l/30);cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore()}
+  if(parts.length)requestAnimationFrame(loop);else{fxOn=false;cx.clearRect(0,0,cv.width,cv.height)}}
+function shake(){if(noFx())return;const a=$('#app');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}
+function flash(c){if(noFx())return;const f=$('#flash');f.style.background=c;f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
+function burstCoins(from,n=8){if(noFx())return;const app=$('#app').getBoundingClientRect(),a=from.getBoundingClientRect(),t=($('.scr.on .pill .ico')||$('.pill'))?.getBoundingClientRect();if(!t)return;
+  for(let i=0;i<n;i++){const e=document.createElement('div');e.className='fly';e.innerHTML=IC.coin;e.style.left=(a.left+a.width/2-app.left-13)+'px';e.style.top=(a.top+a.height/2-app.top-13)+'px';$('#app').appendChild(e);
+    const dx=t.left-a.left-a.width/2+(Math.random()*30-15),dy=t.top-a.top-a.height/2;
+    e.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${(Math.random()-.5)*120}px,${-60-Math.random()*60}px) scale(1.1)`,offset:.35},{transform:`translate(${dx}px,${dy}px) scale(.6)`,opacity:.9}],{duration:900+i*60,easing:'ease-in',delay:i*50}).onfinish=()=>{e.remove();if(i%3===0)sfx('coin')}}}
+function comboPop(t){const e=document.createElement('div');e.className='combo';e.textContent=t;$('#app').appendChild(e);setTimeout(()=>e.remove(),1200)}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+
+/* ============ NAVIGARE / HUD ============ */
+let curScr='';
+function go(id){if(id!=='s-game')stopTimer();if(curScr==='s-board'&&id!=='s-board')unsubBoard();$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));curScr=id;sfx('whoosh');
+  ({'s-home':renderHome,'s-levels':renderLevels,'s-board':renderBoard,'s-ach':renderAch,'s-set':renderSet,'s-name':renderName})[id]?.();updHUD()}
+function regen(){if(S.hearts>=MAXH){S.hAt=Date.now();return}if(Date.now()-S.hAt>=REGEN){S.hearts=MAXH;S.hAt=Date.now()}}
+function updHUD(){regen();$$('.cv').forEach(e=>e.textContent=S.coins);$$('.hv').forEach(h=>{h.innerHTML=Array.from({length:MAXH},(_,i)=>`<span class="${i<S.hearts?'':'off'}">${IC.heart}</span>`).join('')});
+  const ex=$('#lvStars');if(ex)ex.textContent=totalStars()+' / 300'}
+setInterval(()=>{if(curScr)updHUD()},15000);
+function renderRoad(){const ti=titleIdx(),el=$('#road');if(!el)return;
+  el.innerHTML=TITLES.map((t,i)=>`<div class="rn ${i<ti?'done':i===ti?'cur':'lock'}" data-i="${i}"><b>${i<ti?'✔️':TEMO[i]}</b><span>${t}</span><small>${i===0?'Start':'Level '+i*25}</small></div>`).join('');
+  const c=el.querySelector('.rn.cur');if(c){const b=el.style.scrollBehavior;el.style.scrollBehavior='auto';el.scrollLeft=c.offsetLeft-el.clientWidth/2+c.offsetWidth/2;el.style.scrollBehavior=b}}
+function renderHome(){renderRoad();const r=rankIdx(),lo=r*r*25,hi=(r+1)*(r+1)*25;$('#hAv').textContent=AVS[S.av];$('#hName').textContent=S.name;$('#hRank').textContent=TITLES[titleIdx()]+' · '+S.xp+' XP';
+  $('#hXp').style.width=(r>=RANKS.length-1?100:Math.max(4,(S.xp-lo)/(hi-lo)*100))+'%';
+  const n=Math.min(S.unlocked,MAXLV);$('#bPlayT').textContent=S.unlocked>MAXLV?'Replay':'Play · Level '+n;
+  
+  $('#hSub').textContent=doneCount()+' / '+MAXLV+' levels · '+totalStars()+' stars';
+  const d=canDaily();$('#dDaily').classList.toggle('on',d);$('#bDaily').classList.toggle('pulse',d);
+  const ar=achReady();$('#dAch').textContent=ar;$('#dAch').classList.toggle('on',ar>0);$('#bAch').classList.toggle('pulse',ar>0);
+  const hp=PL[(Math.random()*PL.length)|0];$('#homeFig').innerHTML=figFull(hp)}
+$('#app').addEventListener('click',e=>{if(e.target.closest('.btn,.opt,.node,.av,.sw,.tile')){ac();sfx('tap');startMusic()}},true);
+$$('.back').forEach(b=>b.addEventListener('click',()=>go('s-home')));
+
+/* ============ SPLASH & NUME ============ */
+function initSplash(){$('#splashFig').innerHTML=figFull(PL[0]);go('s-splash')}
+$('#s-splash').addEventListener('click',()=>{ac();startMusic();setAudio();S.name?(go('s-home'),afterHome()):go('s-name')});
+let pickAv=0;
+function renderName(){$('#avs').innerHTML=AVS.map((a,i)=>`<div class="av ${i===pickAv?'sel':''}" data-i="${i}" role="button" tabindex="0" aria-label="Avatar ${i+1}">${a}</div>`).join('');$('#nameErr').textContent=''}
+$('#avs').addEventListener('click',e=>{const a=e.target.closest('.av');if(a){pickAv=+a.dataset.i;renderName()}});
+const NAMES=['Lightning','Cobra','Tiger','Sniper','Scorer','Maestro','Silent','Rapid','Striker','Titan'];
+$('#rndName').addEventListener('click',()=>{$('#nameIn').value=(NAMES[(Math.random()*NAMES.length)|0]+(10+(Math.random()*89|0))).slice(0,14)});
+function cleanName(v){return v.replace(/[<>&"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,14)}
+$('#nameGo').addEventListener('click',()=>{const n=cleanName($('#nameIn').value);if(n.length<3){$('#nameErr').textContent='Your name must be at least 3 characters.';return}
+  S.name=n;S.av=pickAv;save();pushBoard();go('s-home');afterHome();toast('Welcome, '+n+'!')});
+let shownDaily=false;function afterHome(){if(!shownDaily&&canDaily()){shownDaily=true;setTimeout(()=>{if(curScr==='s-home')openDaily()},500)}}
+
+/* ============ HARTA NIVELE ============ */
+function renderLevels(){let h='';for(let c=0;c<10;c++){h+=`<div class="chap"><span>Ch. ${c+1} · ${CHAPS[c]}</span><span>${c*10+1}–${c*10+10}</span></div><div class="grid5">`;
+  for(let n=c*10+1;n<=c*10+10;n++){const st=S.stars[n],lock=n>S.unlocked,cur=n===S.unlocked&&n<=100;
+    const stars=st?[1,2,3].map(i=>`<span class="${i<=st?'':'e'}">${IC.star}</span>`).join(''):'';
+    h+=`<button class="node ${st?'done':''} ${cur?'cur':''} ${lock?'lock':''}" data-n="${n}" ${lock?'aria-disabled="true"':''}>${lock?`<span class="ico" data-i="lock" style="font-size:20px"></span>`:n}<span class="st">${stars}</span></button>`}h+='</div>'}
+  $('#map').innerHTML=h;icons($('#map'));const c=$('#map .cur');if(c)setTimeout(()=>c.scrollIntoView({block:'center'}),30)}
+$('#map').addEventListener('click',e=>{const b=e.target.closest('.node');if(!b)return;const n=+b.dataset.n;if(n>S.unlocked){toast('Solve level '+S.unlocked+' first');return}startLevel(n)});
+function nextPlayable(){if(S.unlocked<=MAXLV)return S.unlocked;let b=1,m=9;for(let n=1;n<=MAXLV;n++){const v=S.stars[n]||0;if(v<m){m=v;b=n}}return b}
+$('#bPlay').addEventListener('click',()=>startLevel(nextPlayable()));
+
+/* ============ JOC ============ */
+let G=null,tInt=null,paused=false;
+const TOTAL=n=>n<=30?30:n<=70?25:20;
+function makeOptions(n,idx){const p=PL[idx],r=rng(S.seed+n*131+7);const pool=ORDER.slice(0,Math.max(BASEN,Math.min(MAXLV,n+60)));const sc=pool.map(i=>{const q=PL[i];return{i,s:i===idx?-99:(q.p===p.p?3:0)+(q.t===p.t?2:0)+(n>40&&q.c===p.c?2:0)+r()*3.2}});
+  sc.sort((a,b)=>b.s-a.s);return shuf([idx,sc[0].i,sc[1].i,sc[2].i],r)}
+function startLevel(n,noAd){regen();if(S.hearts<=0){noHearts(n);return}
+  const idx=ORDER[n-1];G={n,idx,p:PL[idx],opts:makeOptions(n,idx),wrong:0,hints:0,clue:0,gone:new Set(),total:TOTAL(n),left:TOTAL(n),done:false,t0:Date.now(),elapsed:0};
+  go('s-game');$('#gLv').textContent='Level '+n;$('#gChap').textContent=TEMO[Math.min(19,Math.floor((n-1)/25))]+' '+TITLES[Math.min(19,Math.floor((n-1)/25))];
+  $('#figS').innerHTML=figFull(G.p);$('#stage').classList.remove('rev');$('#ribbon').innerHTML='';
+  $('#clues').innerHTML=`<span class="chip"><b>Position</b>${POS[G.p.p]}</span>`;
+  $('#opts').innerHTML=G.opts.map((o,i)=>`<button class="opt" data-i="${i}"><span>${esc(PL[o].n)}</span></button>`).join('');
+  ['hHint','hHalf'].forEach(id=>$('#'+id).disabled=false);
+  startTimer();sfx('whoosh')}
+function startTimer(){stopTimer();paused=false;G.last=Date.now();tInt=setInterval(()=>{if(paused||!G||G.done)return;const now=Date.now();if(false){G.last=now;$('#tBar').style.transform='scaleX(1)';$('.timer').classList.remove('low');return}G.left-= (now-G.last)/1000;G.elapsed+=(now-G.last)/1000;G.last=now;
+  const f=Math.max(0,G.left/G.total);$('#tBar').style.transform=`scaleX(${f})`;const low=G.left<=5;$('.timer').classList.toggle('low',low);if(low&&Math.ceil(G.left)!==G.tk){G.tk=Math.ceil(G.left);sfx('tick')}
+  if(G.left<=0)timeUp()},100)}
+function stopTimer(){clearInterval(tInt);tInt=null}
+function timeUp(){G.left=G.total;G.last=Date.now();toast('Time\'s up!');penalty(null)}
+function loseCoins(el){const a=Math.min(25,S.coins);if(a<=0)return;S.coins-=a;save();updHUD();
+  const app=$('#app'),ar=app.getBoundingClientRect(),r=(el||$('#gCoinPill')).getBoundingClientRect();
+  const d=document.createElement('div');d.innerHTML=`−${a} <span style="display:inline-block;width:.8em;height:.8em;vertical-align:-.1em">${IC.coin}</span>`;
+  d.style.cssText=`position:absolute;left:${r.left-ar.left+r.width/2}px;top:${r.top-ar.top+r.height/2}px;z-index:70;font-family:var(--display);font-size:38px;color:#ff3b4e;white-space:nowrap;pointer-events:none;text-shadow:0 3px 0 #0b2b14,2px 2px 0 #0b2b14,-2px 2px 0 #0b2b14,0 0 18px rgba(255,59,78,.8)`;
+  app.appendChild(d);d.animate([{transform:'translate(-50%,-30%) scale(.4) rotate(-8deg)',opacity:0},{transform:'translate(-50%,-90%) scale(1.25) rotate(-6deg)',opacity:1,offset:.25},{transform:'translate(-50%,-260%) scale(1) rotate(-6deg)',opacity:0}],{duration:1200,easing:'ease-out'}).onfinish=()=>d.remove();
+  const p=$('#gCoinPill');if(p){p.animate([{transform:'skewX(-8deg) translateX(0)',filter:'none'},{transform:'skewX(-8deg) translateX(-7px)',filter:'hue-rotate(-60deg) brightness(1.6)'},{transform:'skewX(-8deg) translateX(7px)'},{transform:'skewX(-8deg)',filter:'none'}],{duration:420});
+    for(let i=0;i<5;i++){const c=document.createElement('div');c.innerHTML=IC.coin;const pr=p.getBoundingClientRect();c.style.cssText=`position:absolute;left:${pr.left-ar.left+pr.width/2}px;top:${pr.top-ar.top+pr.height/2}px;width:22px;height:22px;z-index:69;pointer-events:none`;app.appendChild(c);
+      c.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${(i-2)*22}px,${70+i*10}px) scale(.5) rotate(${(i-2)*90}deg)`,opacity:0}],{duration:800,easing:'ease-in'}).onfinish=()=>c.remove()}}}
+function penalty(optEl){if(optEl)loseCoins(optEl);G.wrong++;S.streak=0;S.stat.wrong++;S.hearts=Math.max(0,S.hearts-1);if(S.hearts===MAXH-1)S.hAt=Date.now();
+  sfx('bad');vib(120);shake();flash('rgba(255,59,78,.45)');if(optEl){optEl.classList.add('no','gone')}updHUD();save();
+  if(S.hearts<=0){G.done=true;stopTimer();setTimeout(()=>noHearts(G.n,true),700)}}
+$('#opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||!G||G.done)return;const i=+b.dataset.i;if(G.opts[i]===G.idx)win(b);else penalty(b)});
+function reveal(){$$('#clues .chip').forEach(c=>{if(c.querySelector('.cn'))c.remove()});$('#stage').classList.add('rev');$('#ribbon').innerHTML=`${esc(G.p.n)}`}
+function win(btn,skipped){G.done=true;stopTimer();btn&&btn.classList.add('ok');
+  const n=G.n,first=!S.stars[n],used=G.hints>0;let stars=3-(G.wrong>0?1:0)-(used?1:0);stars=Math.max(1,stars);if(skipped||G.left<=2)stars=1;
+  const fast=!skipped&&G.left/G.total>.5&&G.wrong===0;
+  if(!skipped){S.streak++;S.best=Math.max(S.best,S.streak);S.stat.ok++;if(!used)S.stat.noHint++;if(stars===3)S.stat.perfect++;if(G.elapsed<3&&!G.wrong)S.stat.fast++}
+  else S.streak=0;
+  let coins=0,xp=0;if(first&&!skipped){coins=stars>=3?75:stars===2?50:25;xp=10+stars*5}else if(!first){coins=0;xp=2}
+  const chest=first&&n%10===0&&n<=MAXLV?50:0;
+  const oldT=titleIdx(),oldR=rankIdx();S.coins+=coins+chest;S.earned+=coins+chest;S.xp+=xp;
+  S.stars[n]=Math.max(S.stars[n]||0,stars);if(n>=S.unlocked)S.unlocked=Math.min(MAXLV+1,n+1);
+  checkAch();save();pushBoard();updHUD();reveal();
+  if(skipped){sfx('hint')}else{sfx('ok');vib(40);confetti(stars===3?130:70);flash('rgba(109,255,74,.35)');if(S.streak>=3&&S.streak%1===0&&(S.streak===3||S.streak===5||S.streak===7||S.streak%5===0))comboPop('STREAK x'+S.streak+'!')}
+  if(coins)burstCoins($('#stage'),Math.min(10,4+stars*2));
+  setTimeout(()=>resultModal({stars,coins,xp,chest,fast,newRank:null,newTitle:titleIdx()>oldT?TEMO[titleIdx()]+' '+TITLES[titleIdx()]:null,skipped}),skipped?700:1350)}
+function resultModal(r){const p=G.p,n=G.n,last=n>=MAXLV;
+  const st=[1,2,3].map(i=>IC.star.replace('<svg','<svg class="'+(i<=r.stars?'lit':'')+'" style="--d:'+(i*.25)+'s"')).join('');
+  const rew=[];if(r.coins)rew.push(`<div class="rw" style="--d:.9s">${IC.coin}+${r.coins}</div>`);if(r.xp)rew.push(`<div class="rw" style="--d:1.05s">${IC.xp}+${r.xp} XP</div>`);
+  if(r.fast)rew.push(`<div class="rw" style="--d:1.2s">⚡ Fast</div>`);if(S.streak>=2)rew.push(`<div class="rw" style="--d:1.3s">🔥 x${S.streak}</div>`);
+  const title=r.skipped?'Skipped':r.stars===3?'Perfect!':'Goal!';
+  openModal(`<div class="mtitle">${title}</div><div class="stars">${st}</div>
+   <div class="pname2">${esc(p.n)}</div><div class="meta">${esc(p.c)} · ${POS[p.p]}<br>${esc(p.cl)}</div>
+   <div class="rew">${rew.join('')}</div>
+   ${r.chest?`<div class="chest">🎁</div><div class="mtitle" style="font-size:26px">Chest: +${r.chest}</div>`:''}
+   ${r.newTitle?`<div class="ttl" style="font-size:28px;text-align:center">New title: ${r.newTitle}</div>`:''}
+   ${r.newRank?`<div class="mtitle" style="font-size:24px;color:var(--cyan)">New rank: ${r.newRank}</div>`:''}
+   <div class="row2"><button class="btn dk" id="mHome"><span>Menu</span></button><button class="btn" id="mNext"><span>${last?'Finish':'Next'}</span></button></div>`);
+  r.stars&&[1,2,3].forEach(i=>{if(i<=r.stars)setTimeout(()=>sfx('star',i),i*250)});
+  if(r.newTitle){setTimeout(()=>{confetti(140,.5,.3);sfx('win')},700)}
+  if(r.chest){setTimeout(()=>{confetti(120,.5,.3);sfx('win');burstCoins($('#mbox .chest'),12)},900)}
+  $('#mHome').onclick=()=>{closeModal();go('s-home')};
+  $('#mNext').onclick=()=>{closeModal();if(last&&!S.champ){S.champ=1;save();champion()}else if(last)go('s-home');else startLevel(n+1)}}
+function champion(){sfx('win');confetti(220,.5,.3);setTimeout(()=>confetti(160,.2,.5),400);setTimeout(()=>confetti(160,.8,.5),700);
+  openModal(`<div class="chest">🏆</div><div class="mtitle">Champion!</div><div class="desc">You guessed all 500 footballers. Go back to any level to collect every star.</div>
+   <div class="pname2">${totalStars()} / 1500 stars</div><button class="btn big" id="mOk"><span>Continue</span></button>`);$('#mOk').onclick=()=>{closeModal();go('s-home')}}
+/* indicii */
+function spend(c){if(S.coins<c){toast('Not enough coins');const p=$('#gCoinPill');p.animate([{transform:'skewX(-8deg) translateX(0)'},{transform:'skewX(-8deg) translateX(-6px)'},{transform:'skewX(-8deg) translateX(6px)'},{transform:'skewX(-8deg)'}],{duration:300});sfx('bad');return false}S.coins-=c;updHUD();save();return true}
+$('#hHint').addEventListener('click',()=>{if(!G||G.done)return;if(G.clue>=3){toast('No more hints');return}if(!spend(50))return;
+  const p=G.p,c=G.clue++;G.hints++;S.stat.hints++;const w=p.n.split(' ');
+  const html=[`<b>Career</b>${esc(p.cl)}`,`<b class="cn">Name</b>${esc(w.map(x=>x[0]).join('. '))}. · ${p.n.replace(/ /g,'').length} letters`,`<b>Country</b>${esc(p.c)}`][c];
+  $('#clues').insertAdjacentHTML('beforeend',`<span class="chip">${html}</span>`);sfx('hint')});
+$('#hHalf').addEventListener('click',()=>{if(!G||G.done||G.gone.size>=2)return;const wrongs=G.opts.map((o,i)=>i).filter(i=>G.opts[i]!==G.idx&&!G.gone.has(i));if(wrongs.length<3&&G.gone.size)return;if(!spend(75))return;
+  G.hints++;S.stat.hints++;shuf(wrongs,Math.random).slice(0,2).forEach(i=>{G.gone.add(i);$('#opts').children[i].classList.add('gone')});$('#hHalf').disabled=true;sfx('hint')});
+/* fara vieti */
+function noHearts(n,lost){stopTimer();paused=true;regen();const left=Math.max(0,REGEN-(Date.now()-S.hAt));
+  openModal(`<div class="mtitle" style="color:var(--red)">No lives</div><div class="hearts" style="justify-content:center">${Array.from({length:MAXH},()=>`<span class="off">${IC.heart}</span>`).join('')}</div>
+   <div class="desc">${lost?'You lost your last life. ':''}All lives return in <b id="nhT">${Math.ceil(left/60000)} min</b>.</div>
+   <button class="btn pk big" id="nhAd" style="font-size:22px"><span>Watch an ad · refill lives</span></button>
+   <button class="btn cy" id="nhBuy" style="font-size:20px"><span>Buy lives · 500 ${IC.coin}</span></button>
+   <button class="btn dk sm" id="nhHome"><span>Menu</span></button><div class="note">The ad is simulated. In the final app a rewarded ad plays here.</div>`);
+  $('#nhAd').onclick=()=>{const b=$('#nhAd');let c=3;b.disabled=true;const iv=setInterval(()=>{b.firstChild.textContent='Ad… '+c;if(c--<=0){clearInterval(iv);S.hearts=MAXH;S.hAt=Date.now();save();updHUD();closeModal();toast('Lives refilled');startLevel(n)}},1000);b.firstChild.textContent='Ad… 3'};
+  $('#nhBuy').onclick=()=>{if(!spend(500))return;S.hearts=MAXH;S.hAt=Date.now();save();updHUD();closeModal();toast('Lives bought');startLevel(n)};
+  $('#nhHome').onclick=()=>{closeModal();go('s-home')}}
+/* modal */
+function openModal(h){$('#mbox').innerHTML=h;icons($('#mbox'));$('#modal').classList.add('on');paused=true}
+function closeModal(){$('#modal').classList.remove('on');paused=false;if(G)G.last=Date.now()}
+
+/* ============ CADOU ZILNIC ============ */
+function canDaily(){return S.daily.last!==today()}
+$('#bDaily').addEventListener('click',openDaily);
+function openDaily(){const d=S.daily;if(d.last&&d.last!==today()&&d.last!==yest()){d.day=0;d.run=0}const can=canDaily();
+  const tiles=DAILY.map((c,i)=>{const got=i<d.day||(!can&&i===d.day-1&&false),tod=can&&i===d.day;const gotNow=can?i<d.day:i<d.day||(d.day===0&&i===6);
+    return `<div class="tile ${tod?'today':''} ${gotNow?'got':''} ${i===6?'last':''}" ><small>Day ${i+1}</small>${i===6?'🎁':IC.coin}${c}</div>`}).join('');
+  openModal(`<div class="mtitle">Daily gift</div><div class="desc">Come back every day to grow your reward. If you skip a day, the streak restarts.</div><div class="days">${tiles}</div>
+   <div class="row2"><button class="btn dk" id="dX"><span>Close</span></button><button class="btn" id="dGo" ${can?'':'disabled'}><span>${can?'Claim gift':'Come back tomorrow'}</span></button></div>`);
+  $('#dX').onclick=closeModal;
+  $('#dGo').onclick=()=>{const amt=DAILY[d.day];S.coins+=amt;S.earned+=amt;d.run++;d.last=today();d.day=(d.day+1)%7;checkAch();save();updHUD();sfx('win');confetti(100,.5,.35);burstCoins($('#dGo'),10);closeModal();toast('+'+amt+' coins!');if(curScr==='s-home')renderHome()}}
+
+/* ============ REALIZARI ============ */
+const ACH=[
+ {id:'a1',t:'First goal',d:'Solve 1 level',r:25,v:()=>doneCount(),g:1},
+ {id:'a2',t:'On the pitch',d:'Solve 10 levels',r:25,v:()=>doneCount(),g:10},
+ {id:'a3',t:'Starter',d:'Solve 50 levels',r:25,v:()=>doneCount(),g:50},
+ {id:'a4',t:'Champion',d:'Solve all 500 levels',r:25,v:()=>doneCount(),g:500},
+ {id:'a5',t:'Streak of 5',d:'5 correct answers in a row',r:25,v:()=>S.best,g:5},
+ {id:'a6',t:'Streak of 10',d:'10 correct answers in a row',r:25,v:()=>S.best,g:10},
+ {id:'a7',t:'Perfectionist',d:'Get 3 stars on 10 levels',r:25,v:()=>S.stat.perfect,g:10},
+ {id:'a8',t:'Eagle eye',d:'20 answers without hints',r:25,v:()=>S.stat.noHint,g:20},
+ {id:'a9',t:'Lightning',d:'Answer correctly in under 3 seconds',r:25,v:()=>S.stat.fast,g:1},
+ {id:'a10',t:'Collector',d:'Collect 500 coins in total',r:25,v:()=>S.earned,g:500},
+ {id:'a11',t:'Loyal',d:'Claim the daily gift 3 times',r:25,v:()=>S.daily.run,g:3},
+ {id:'a12',t:'Star collector',d:'Collect 100 stars',r:25,v:()=>totalStars(),g:100}];
+(function(){let k=0;const add=(t,d,v,g)=>ACH.push({id:'x'+(++k),t,d,r:25,v,g});
+  const lv=()=>doneCount(),st=()=>totalStars();
+  const names=['Beginner','Amateur','Apprentice','Junior','Starter','Captain','Star','Pro','Expert','Master','Champion','Veteran','Elite','Legend','Mythic','Titan','Demigod','Immortal','Zeus'];
+  names.forEach((n,i)=>add('Become '+n,'Solve '+(i+1)*25+' levels',lv,(i+1)*25));
+  [25,50,100,200,300,400,500].forEach(g=>add('Correct answers '+g,g+' correct answers in total',()=>S.stat.ok,g));
+  [250,500,750,1000,1250,1500].forEach(g=>add('Stars '+g,'Collect '+g+' stars',st,g));
+  [25,50,100,200,300,400].forEach(g=>add('Three stars ×'+g,'Get 3 stars on '+g+' levels',()=>S.stat.perfect,g));
+  [50,100,200,300,400].forEach(g=>add('No hints ×'+g,g+' answers without hints',()=>S.stat.noHint,g));
+  [15,20,30,50].forEach(g=>add('Streak of '+g,g+' correct answers in a row',()=>S.best,g));
+  [10,25,50,100].forEach(g=>add('Speed ×'+g,'Answer correctly in under 3 seconds '+g+' times',()=>S.stat.fast,g));
+  [1000,2500,5000,10000].forEach(g=>add('Banker '+g,'Collect '+g+' coins in total',()=>S.earned,g));
+  [7,14,30].forEach(g=>add('Daily gift ×'+g,'Claim the daily gift '+g+' times',()=>S.daily.run,g));
+})();
+function checkAch(){ACH.forEach(a=>{if(!S.ach[a.id]&&a.v()>=a.g){S.ach[a.id]='ready';setTimeout(()=>toast('Reward unlocked: '+a.t),600)}})}
+const achReady=()=>ACH.filter(a=>S.ach[a.id]==='ready').length;
+function renderAch(){const rk=a=>S.ach[a.id]==='ready'?0:S.ach[a.id]==='claimed'?3:a.v()>=a.g?0:2-Math.min(1,a.v()/a.g)*.99;
+  $('#aList').innerHTML=ACH.map((a,i)=>({a,i})).sort((x,y)=>rk(x.a)-rk(y.a)||x.i-y.i).map(({a})=>{const st=S.ach[a.id],v=Math.min(a.g,a.v());return `<div class="lrow ach ${st==='claimed'?'claimed':''}"><span class="em">${st?'🏅':'🔒'}</span><div class="info"><b>${a.t}</b><span>${a.d} · ${v}/${a.g}</span><div class="prog"><i style="width:${v/a.g*100}%"></i></div></div>
+   ${st==='ready'?`<button class="btn sm" data-a="${a.id}"><span>${IC.coin}${a.r}</span></button>`:st==='claimed'?'<span class="pt">✓</span>':`<span class="pt" style="opacity:.6;font-size:16px;display:flex;gap:3px;align-items:center">${IC.coin.replace('<svg','<svg width="16" height="16"')}${a.r}</span>`}</div>`}).join('')}
+$('#aList').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=ACH.find(x=>x.id===b.dataset.a);S.ach[a.id]='claimed';S.coins+=a.r;S.earned+=a.r;checkAch();save();updHUD();sfx('win');burstCoins(b,8);confetti(60,.5,.3);renderAch()});
+$('#bAch').addEventListener('click',()=>go('s-ach'));
+
+/* ============ CLASAMENT GLOBAL (db) ============ */
+let DB=null,UID=null,unsub=null,boardOk=true,pushT=null,pushing=false,pushAgain=false;
+(async()=>{try{if(!window.claude||!window.claude.use)return;const u=await window.claude.use('user');const id=u&&await u.id();DB=await window.claude.use('db');
+  if(id)UID=String(id).replace(/[^A-Za-z0-9_\-.~:@+]/g,'').slice(0,100)||null;
+  if(DB&&!UID)DB=null;if(DB&&S.name)pushBoard()}catch(e){DB=null}})();
+function pushBoard(){if(!DB||!S.name||!boardOk||S.set.lb===false)return;clearTimeout(pushT);pushT=setTimeout(doPush,1500)}
+async function doPush(){if(pushing){pushAgain=true;return}pushing=true;try{await DB.doc('board/'+UID).set({name:S.name,av:S.av,pts:points(),lv:doneCount(),st:totalStars(),t:Date.now()})}catch(e){if(e&&(e.code==='invalid_argument'||e.code==='revoked'))boardOk=false}pushing=false;if(pushAgain){pushAgain=false;pushBoard()}}
+function unsubBoard(){if(unsub){unsub();unsub=null}}
+function renderBoard(){unsubBoard();const note=$('#bNote'),list=$('#bList');
+  const meRow={name:S.name,av:S.av,pts:points(),lv:doneCount(),st:totalStars(),me:true};
+  const draw=(rows,msg)=>{note.textContent=msg||'';let me=false;const rs=rows.map(r=>{const m=r.id&&r.id===UID||r.me;if(m)me=true;return Object.assign({},r,{me:m})});if(!me&&!DB)rs.push(meRow);rs.sort((a,b)=>b.pts-a.pts);
+    list.innerHTML=rs.length?rs.map((r,i)=>`<div class="lrow ${r.me?'me':''}"><span class="rk">${i+1}</span><span class="em">${AVS[r.av]||'⚽'}</span><div class="nm">${esc(r.name)}<small>${r.lv} levels · ${r.st} stars</small></div><span class="pt">${r.pts}</span></div>`).join(''):'<div class="note">Nobody on the leaderboard yet. Solve a level to appear here.</div>'};
+  if(!DB){draw([meRow],'The online leaderboard connects to a server (Firebase/Supabase) in the final app. Here you only see your own score.');return}
+  draw([],'Loading…');let to=setTimeout(()=>{note.textContent='The server is not responding yet. Data may be outdated.'},10000);
+  try{unsub=DB.collection('board').orderBy('pts','desc').limit(50).onSnapshot(s=>{clearTimeout(to);draw(s.docs.map(d=>Object.assign({id:d.id},d.data())),boardOk?'':'You need write access to appear on the leaderboard.')},()=>{clearTimeout(to);draw([meRow],'The leaderboard cannot be read right now.')})}catch(e){draw([meRow],'The leaderboard cannot be read right now.')}}
+
+
+/* ============ SETARI ============ */
+const TOGS=[['#swSfx','sfx'],['#swMus','mus'],['#swVib','vib'],['#swFx','fx']];
+const isOn=k=>k==='relax'?S.set.relax===true:S.set[k]!==false;
+function renderSet(){TOGS.forEach(([q,k])=>{const e=$(q);e.classList.toggle('on',isOn(k));e.setAttribute('aria-checked',isOn(k))});
+  const v=Math.round((S.set.vol??.8)*100);$('#volIn').value=v;$('#volV').textContent=v+'%';const mv=Math.round((S.set.mv??.7)*100);$('#musIn').value=mv;$('#musV').textContent=mv+'%';$('#setName').value=S.name;
+  $('#setAvs').innerHTML=AVS.map((a,i)=>`<div class="av ${i===S.av?'sel':''}" data-i="${i}" role="button" tabindex="0" aria-label="Avatar ${i+1}">${a}</div>`).join('')}
+TOGS.forEach(([q,k])=>{const f=()=>{S.set[k]=!isOn(k);save();setAudio();renderSet();if(k==='vib')vib(60);if(k==='sfx'&&S.set.sfx)SFX.coin();if(k==='mus'&&S.set.mus)startMusic();if(k==='lb'){S.set.lb?pushBoard():dropBoard()}};
+  $(q).addEventListener('click',f);$(q).addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();f()}})});
+$('#volIn').addEventListener('input',e=>{S.set.vol=+e.target.value/100;$('#volV').textContent=e.target.value+'%';setAudio()});
+$('#volIn').addEventListener('change',()=>{save();ac();sfx('coin')});
+$('#musIn').addEventListener('input',e=>{S.set.mv=+e.target.value/100;$('#musV').textContent=e.target.value+'%';setAudio()});
+$('#musIn').addEventListener('change',()=>{save();ac();startMusic()});
+function dropBoard(){try{if(DB&&UID)DB.doc('board/'+UID).delete().catch(()=>{})}catch(e){}}
+function howTo(){openModal(`<div class="mtitle" style="font-size:32px">How to play</div><div class="desc" style="text-align:left;display:flex;flex-direction:column;gap:8px"><div>1. Look at the character and pick the right footballer from 4 options.</div><div>2. The position is a free hint. Use coins to buy hints or 50/50.</div><div>3. Every mistake costs a life. All lives come back after 2 minutes.</div><div>4. Fewer mistakes and hints mean more stars and coins.</div><div>5. Your points move you up the leaderboard.</div></div><button class="btn" id="hwX"><span>Got it</span></button>`);$('#hwX').onclick=closeModal}
+$('#setHow').addEventListener('click',howTo);
+$('#setAvs').addEventListener('click',e=>{const a=e.target.closest('.av');if(a){S.av=+a.dataset.i;save();pushBoard();renderSet()}});
+$('#setSave').addEventListener('click',()=>{const n=cleanName($('#setName').value);if(n.length<3){toast('At least 3 characters');return}S.name=n;save();pushBoard();toast('Profile saved')});
+$('#bSet').addEventListener('click',()=>go('s-set'));
+$('#setAbout').addEventListener('click',()=>{openModal(`<div class="mtitle" style="font-size:30px">About</div><div class="desc">Guess the Player is a prototype. Your name, avatar, progress and settings are saved on your phone. Only your name, avatar and points appear on the global leaderboard. The ad for lives is a demo.</div><button class="btn" id="abX"><span>Close</span></button>`);$('#abX').onclick=closeModal});
+$('#setReset').addEventListener('click',()=>{openModal(`<div class="mtitle" style="color:var(--red)">Delete everything?</div><div class="desc">You will lose your levels, coins and rewards.</div><div class="row2"><button class="btn dk" id="rN"><span>No</span></button><button class="btn pk" id="rY"><span>Delete</span></button></div>`);
+  $('#rN').onclick=closeModal;$('#rY').onclick=()=>{const keep={name:S.name,av:S.av,set:S.set};S=Object.assign(defState(),keep);buildOrder();save();pushBoard();closeModal();go('s-home')}});
+icons();initSplash();
+/* hot-reload: pastreaza starea in viewer */
+(function(){const f=()=>document.documentElement.style.setProperty('--vh',((window.visualViewport&&visualViewport.height)||innerHeight)/100+'px');f();addEventListener('resize',f);addEventListener('orientationchange',()=>setTimeout(f,200));if(window.visualViewport)visualViewport.addEventListener('resize',f)})();
+try{window.claude?.hot?.snapshot?.(()=>({}))}catch(e){}
+</script>
