@@ -8,6 +8,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Cauta fisierele proiectului
+        run: |
+          if [ ! -f package.json ]; then
+            P=$(find . -name package.json -not -path '*/node_modules/*' -not -path './.git/*' | head -1)
+            if [ -z "$P" ]; then echo "::error::package.json nu exista in repository. Incarca-l in radacina (langa folderul www)."; ls -la; exit 1; fi
+            D=$(dirname "$P"); echo "Proiect gasit in $D, il mut in radacina"
+            cp -a "$D"/. . 
+          fi
+          ls -la
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/setup-java@v5
