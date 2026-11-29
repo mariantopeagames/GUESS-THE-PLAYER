@@ -51,7 +51,12 @@ const mf = 'android/app/src/main/AndroidManifest.xml';
 let m = fs.readFileSync(mf, 'utf8');
 if (!m.includes('screenOrientation')) m = m.replace('<activity', '<activity android:screenOrientation="portrait"');
 if (!m.includes('android.permission.VIBRATE')) m = m.replace('</manifest>', '    <uses-permission android:name="android.permission.VIBRATE" />\n</manifest>');
+// AdMob: ID-ul aplicatiei vine din ads.json (acum: ID-uri de TEST Google)
+const ads = JSON.parse(fs.readFileSync('ads.json', 'utf8'));
+if (!m.includes('com.google.android.gms.ads.APPLICATION_ID')) m = m.replace('</application>', '    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="' + ads.appId + '"/>\n    </application>');
+if (!m.includes('android.permission.INTERNET')) m = m.replace('</manifest>', '    <uses-permission android:name="android.permission.INTERNET" />\n</manifest>');
 fs.writeFileSync(mf, m);
+fs.copyFileSync('ads.json', 'www/ads.json');
 // stil fara bare, fundal verde
 const sf = 'android/app/src/main/res/values/styles.xml';
 let st = fs.readFileSync(sf, 'utf8');
