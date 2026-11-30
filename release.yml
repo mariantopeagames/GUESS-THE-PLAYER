@@ -5,7 +5,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     env:
-      KEYSTORE_FILE: ${{ runner.temp }}/upload.jks
+      KEYSTORE_FILE: /tmp/upload.jks
       KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
       KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
       KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
@@ -48,7 +48,12 @@ jobs:
       - name: Construieste AAB si APK semnate
         run: |
           chmod +x android/gradlew && cd android
-          ./gradlew bundleRelease assembleRelease --no-daemon > ../gradle.log 2>&1 || { grep -E "error|ERROR|FAILED|What went wrong" -A2 ../gradle.log | head -30 | while read -r l; do echo "::error::$l"; done; exit 1; }
+          ok=0
+          for i in 1 2 3; do
+            if ./gradlew bundleRelease assembleRelease --no-daemon > ../gradle.log 2>&1; then ok=1; break; fi
+            echo "Incercarea $i a esuat, reincerc in 30 secunde..."; sleep 30
+          done
+          [ "$ok" = 1 ] || { grep -E "error|ERROR|FAILED|What went wrong" -A2 ../gradle.log | head -30 | while read -r l; do echo "::error::$l"; done; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: guess-the-player-AAB-pentru-Play
