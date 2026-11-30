@@ -46,6 +46,7 @@ jobs:
           rm -rf android
           npx cap add android
           node scripts/customize-android.mjs
+          grep -q "signingConfig signingConfigs.release" android/app/build.gradle || { echo "::warning::Semnarea nu a fost aplicata de gradle; se va semna manual dupa build."; }
           npx capacitor-assets generate --android --iconBackgroundColor '#1f9a4a' --iconBackgroundColorDark '#1f9a4a' || echo "Pictograma standard"
           sed -i 's#@mipmap/ic_launcher_background#@color/ic_launcher_background#' android/app/src/main/res/mipmap-anydpi-v26/*.xml || true
           sed -i 's/#FFFFFF</#1f9a4a</' android/app/src/main/res/values/ic_launcher_background.xml || true
@@ -59,13 +60,26 @@ jobs:
             echo "Incercarea $i a esuat, reincerc in 30 secunde..."; sleep 30
           done
           [ "$ok" = 1 ] || { grep -E "error|ERROR|FAILED|What went wrong" -A2 ../gradle.log | head -30 | while read -r l; do echo "::error::$l"; done; exit 1; }
-      - name: Verifica fisierele si semnatura
+      - name: Semneaza APK si AAB (daca nu sunt deja semnate)
         run: |
-          echo "== Fisiere generate =="; find android/app/build/outputs -type f \( -name '*.aab' -o -name '*.apk' \) -print
-          AAB=$(find android/app/build/outputs/bundle -name '*.aab' | head -1)
+          OUT=android/app/build/outputs
+          echo "== Fisiere generate =="; find $OUT -type f \( -name '*.aab' -o -name '*.apk' \) -print
+          AAB=$(find $OUT/bundle -name '*.aab' | head -1)
           if [ -z "$AAB" ]; then echo "::error::AAB nu a fost generat"; exit 1; fi
-          jarsigner -verify "$AAB" | head -3 || true
-          keytool -printcert -jarfile "$AAB" | head -6 || true
+          if jarsigner -verify "$AAB" 2>&1 | grep -qi "jar verified"; then echo "AAB: deja semnat"; else
+            echo "AAB nesemnat -> il semnez"
+            jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$KEYSTORE_FILE" -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" "$AAB" "$KEY_ALIAS"
+          fi
+          jarsigner -verify "$AAB" | head -2
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          UN=$(find $OUT/apk/release -name '*unsigned*.apk' | head -1)
+          if [ -n "$UN" ]; then
+            echo "APK nesemnat ($UN) -> aliniez si semnez"
+            $BT/zipalign -f -p 4 "$UN" $OUT/apk/release/aligned.apk
+            $BT/apksigner sign --ks "$KEYSTORE_FILE" --ks-pass pass:"$KEYSTORE_PASSWORD" --key-pass pass:"$KEY_PASSWORD" --ks-key-alias "$KEY_ALIAS" --out $OUT/apk/release/guess-the-player.apk $OUT/apk/release/aligned.apk
+            rm -f "$UN" $OUT/apk/release/aligned.apk
+          fi
+          for f in $OUT/apk/release/*.apk; do echo "== $f"; $BT/apksigner verify --verbose "$f" | head -4; done
       - uses: actions/upload-artifact@v4
         with:
           name: guess-the-player-AAB-pentru-Play
