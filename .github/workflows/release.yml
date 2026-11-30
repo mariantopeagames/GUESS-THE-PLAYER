@@ -13,11 +13,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Verifica secretele
+        env:
+          B64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          for v in KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
-            if [ -z "${!v}" ]; then echo "::error::Lipseste secretul $v (Settings > Secrets and variables > Actions)"; exit 1; fi
-          done
-          if [ -z "${{ secrets.KEYSTORE_BASE64 }}" ]; then echo "::error::Lipseste secretul KEYSTORE_BASE64"; exit 1; fi
+          miss=0
+          chk(){ if [ -z "$2" ]; then echo "::error::LIPSESTE secretul $1 (sau e gol)"; miss=1; else echo "$1: OK (${#2} caractere)"; fi; }
+          chk KEYSTORE_BASE64 "$B64"
+          chk KEYSTORE_PASSWORD "$KEYSTORE_PASSWORD"
+          chk KEY_PASSWORD "$KEY_PASSWORD"
+          chk KEY_ALIAS "$KEY_ALIAS"
+          if [ $miss = 1 ]; then echo "::error::Adauga secretele lipsa la Settings > Secrets and variables > Actions > tab-ul 'Secrets' > 'Repository secrets' (nu la Variables, nu la Dependabot, nu la Environments)."; exit 1; fi
       - name: Cauta fisierele proiectului
         run: |
           if [ ! -f package.json ]; then
